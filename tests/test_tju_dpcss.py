@@ -4,6 +4,7 @@ import pytest
 import torch
 from hydra import compose, initialize
 from hydra.core.global_hydra import GlobalHydra
+from omegaconf import OmegaConf
 
 from src.datasets.tju_dpcss import (
     LABEL_MODE_STAGE1_COARSE,
@@ -260,6 +261,46 @@ def test_tju_m0_official_experiments_align_with_kitti360_ezsp_input(experiment):
             "tju_dpcss_m0_official_semantic_rgb_r20_pctile2_full16ignore0")
         assert cfg.datamodule.post_cnn_point_hf == ["elevation", "rgb"]
         assert cfg.model.num_classes == 16
+    else:
+        assert cfg.datamodule.custom_hash == (
+            "tju_dpcss_m0_official_rgb_r20_pctile2_full16ignore0")
+        assert cfg.model.net.store_features is True
+
+
+@pytest.mark.parametrize(
+    "experiment",
+    [
+        "partition/tju_dpcss_m1_early_intensity_ezsp",
+        "semantic/tju_dpcss_m1_early_intensity_ezsp",
+    ],
+)
+def test_tju_m1_early_intensity_enters_shared_point_encoder(experiment):
+    if not OmegaConf.has_resolver("eval"):
+        OmegaConf.register_new_resolver("eval", eval)
+
+    GlobalHydra.instance().clear()
+    with initialize(version_base="1.2", config_path="../configs"):
+        cfg = compose(
+            config_name="train.yaml",
+            overrides=[f"experiment={experiment}"],
+        )
+    GlobalHydra.instance().clear()
+
+    assert cfg.datamodule.label_mode == "full16_ignore0"
+    assert cfg.datamodule.partition_hf == ["rgb", "intensity"]
+    assert cfg.datamodule.point_hf == ["rgb", "intensity"]
+    assert cfg.datamodule.num_hf_partition == 4
+    assert cfg.model.net.point_cnn[0] == 4
+    assert "pos" not in cfg.datamodule.partition_hf
+
+    if experiment.startswith("semantic/"):
+        assert cfg.datamodule.custom_hash == (
+            "tju_dpcss_m1_early_intensity_v010_semantic_rgbi_"
+            "r20_pctile2_full16ignore0")
+        assert cfg.datamodule.post_cnn_point_hf == ["elevation", "rgb"]
+        assert cfg.datamodule.pretrained_cnn_dim[0] == 4
+        assert cfg.model.train_cnn_from_scratch is False
+        assert cfg.model.freeze_cnn is False
     else:
         assert cfg.datamodule.custom_hash == (
             "tju_dpcss_m0_official_rgb_r20_pctile2_full16ignore0")

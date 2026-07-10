@@ -1,0 +1,19 @@
+# @package datamodule
+
+defaults:
+  - /datamodule/semantic/tju_dpcss_m0_official_ezsp.yaml
+
+partition_hf:
+  - rgb
+  - intensity
+
+pretrained_cnn_ckpt_path: ${paths.root_dir}/ckpt/tju_dpcss_m1_early_intensity_v010_pctile2_partition.ckpt
+
+# The hierarchy changes when intensity enters the partition encoder, so this
+# semantic cache must never alias the M0 RGB-only cache.
+custom_hash: tju_dpcss_m1_early_intensity_v010_semantic_rgbi_r20_pctile2_full16ignore0
+
+# Preserve the official EZ-SP post-CNN feature contract.
+post_cnn_point_hf:
+  - elevation
+  - rgb

@@ -1,0 +1,9 @@
+# @package datamodule
+
+defaults:
+  - /datamodule/partition/tju_dpcss_m0_official_ezsp.yaml
+
+# Keep XYZ as sparse spatial coordinates and feed RGBI to the shared CNN.
+partition_hf:
+  - rgb
+  - intensity

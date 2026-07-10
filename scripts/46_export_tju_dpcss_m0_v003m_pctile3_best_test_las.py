@@ -65,6 +65,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output-dir", default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument(
+        "--prediction-namespace",
+        default="m0",
+        help="Prefix for LAS prediction extra dimensions (default: m0).")
+    parser.add_argument(
+        "--output-suffix",
+        default="m0_best_pred",
+        help="Scene filename suffix before .las (default: m0_best_pred).")
+    parser.add_argument(
         "--scenes",
         nargs="+",
         default=None,
@@ -80,6 +88,20 @@ def parse_args() -> argparse.Namespace:
         default=[],
         help="Additional Hydra override. Can be passed multiple times.")
     return parser.parse_args()
+
+
+def set_prediction_namespace(namespace: str) -> None:
+    if not namespace or not namespace.replace("_", "").isalnum():
+        raise ValueError(
+            "prediction namespace must contain only letters, numbers, and underscores")
+
+    global PRED_TRAIN_FIELD, PRED_TJU_FIELD
+    global PRED_RED_FIELD, PRED_GREEN_FIELD, PRED_BLUE_FIELD
+    PRED_TRAIN_FIELD = f"{namespace}_pred_train_id"
+    PRED_TJU_FIELD = f"{namespace}_pred_tju_label"
+    PRED_RED_FIELD = f"{namespace}_pred_red"
+    PRED_GREEN_FIELD = f"{namespace}_pred_green"
+    PRED_BLUE_FIELD = f"{namespace}_pred_blue"
 
 
 def sha256_file(path: str, chunk_size: int = 1024 * 1024) -> str:
@@ -412,7 +434,8 @@ def export_scene(
     del raw_data, coverage
     gc.collect()
 
-    output_las_path = os.path.join(args.output_dir, f"{scene_id}_m0_best_pred.las")
+    output_las_path = os.path.join(
+        args.output_dir, f"{scene_id}_{args.output_suffix}.las")
     write_prediction_las(raw_las_path, output_las_path, pred_scene, args.overwrite)
 
     scene_summary = {
@@ -442,6 +465,7 @@ def export_scene(
 
 def main() -> None:
     args = parse_args()
+    set_prediction_namespace(args.prediction_namespace)
     ensure_paths(args)
 
     cfg = build_config(args)
@@ -457,7 +481,7 @@ def main() -> None:
         "label_space": {
             "train_id": "0..15",
             "tju_label": "1..16",
-            "mapping": "m0_pred_tju_label = m0_pred_train_id + 1",
+            "mapping": f"{PRED_TJU_FIELD} = {PRED_TRAIN_FIELD} + 1",
             "class_names_train_id_order": list(FULL16_IGNORE0_CLASS_NAMES[:16]),
         },
         "semantic_ckpt": args.semantic_ckpt,

@@ -17,6 +17,12 @@ SEMANTIC_HASHES=(
   "tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0"
 )
 
+LEGACY_CACHE_HASHES=(
+  "cb8c81ffd8bd5988dc84ee8c39ca474b"
+  "tju_dpcss_stage1_008m_coarse8_v1"
+  "tju_dpcss_stage1_008m_coarse8_v2"
+)
+
 SPLITS=(train val test)
 
 require_safe_roots() {
@@ -47,6 +53,10 @@ for_each_source() {
   done
   for split in "${SPLITS[@]}"; do
     for hash in "${SEMANTIC_HASHES[@]}"; do
+      source="$DATA_ROOT/processed/$split/$hash"
+      [[ -d "$source" ]] && "$callback" "$source"
+    done
+    for hash in "${LEGACY_CACHE_HASHES[@]}"; do
       source="$DATA_ROOT/processed/$split/$hash"
       [[ -d "$source" ]] && "$callback" "$source"
     done
@@ -88,7 +98,16 @@ cleanup_one() {
     "$PROJECT/outputs/m0_v003m_pctile3_best_full_scene_las_20260710"|\
     "$DATA_ROOT/processed/train/"tju_dpcss_m0_*_semantic_*|\
     "$DATA_ROOT/processed/val/"tju_dpcss_m0_*_semantic_*|\
-    "$DATA_ROOT/processed/test/"tju_dpcss_m0_*_semantic_*)
+    "$DATA_ROOT/processed/test/"tju_dpcss_m0_*_semantic_*|\
+    "$DATA_ROOT/processed/train/cb8c81ffd8bd5988dc84ee8c39ca474b"|\
+    "$DATA_ROOT/processed/val/cb8c81ffd8bd5988dc84ee8c39ca474b"|\
+    "$DATA_ROOT/processed/test/cb8c81ffd8bd5988dc84ee8c39ca474b"|\
+    "$DATA_ROOT/processed/train/tju_dpcss_stage1_008m_coarse8_v1"|\
+    "$DATA_ROOT/processed/val/tju_dpcss_stage1_008m_coarse8_v1"|\
+    "$DATA_ROOT/processed/test/tju_dpcss_stage1_008m_coarse8_v1"|\
+    "$DATA_ROOT/processed/train/tju_dpcss_stage1_008m_coarse8_v2"|\
+    "$DATA_ROOT/processed/val/tju_dpcss_stage1_008m_coarse8_v2"|\
+    "$DATA_ROOT/processed/test/tju_dpcss_stage1_008m_coarse8_v2")
       echo "REMOVE VERIFIED SOURCE $resolved"
       rm -rf -- "$resolved"
       ;;

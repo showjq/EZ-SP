@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-2026-07-10 21:45 CST，M0+intensity 两阶段实验已完成 Stage A partition，并从修复后的 semantic 阶段继续执行：
+2026-07-10 22:00 CST，M0+intensity 两阶段实验已完成 Stage A partition，并从修复后的 semantic 阶段继续执行：
 
 ```text
 partition run ID: 2026-07-10_21-03-25
@@ -12,7 +12,7 @@ step:           stage_a_v010_pctile2_semantic_train
 autorun PID:    1072603
 train PID:      1078482
 effective max_epochs: 800
-observed progress: epoch 40; val/miou=18.924543380737305
+observed progress: epoch 159; val/miou=28.056262969970703; val/miou_best=29.43574333190918
 ```
 
 状态文件：
@@ -180,6 +180,7 @@ test/points_per_superpoint=28.16712760925293
 3. 使用 `scripts/57_validate_h5_cache.py` 检测到唯一截断文件 `road1-1__TILE_4_OF_4.h5`，仅删除该损坏文件并由预处理自动重建。
 4. 从 `START_AT=stage_a_semantic` 续跑，semantic H5 已补齐为 train/val/test=`36/8/8`。
 5. 对全部 52 个 semantic H5 逐文件打开并读取所有 dataset 尾部，结果为 `checked=52 failed=0`。
+6. 为 Stage A LAS 和 Stage B 预留空间，将不属于当前两阶段 hash 的 `cb8c81ffd8bd5988dc84ee8c39ca474b`、`tju_dpcss_stage1_008m_coarse8_v1`、`tju_dpcss_stage1_008m_coarse8_v2` 共 9 个 train/val/test 目录归档到同一 NAS 根目录。9/9 目录均经独立 `rsync -ani --delete` 验证为零差异后清理源目录，额外释放约 12 GB。
 
 NAS 归档根目录：
 
@@ -188,6 +189,8 @@ NAS 归档根目录：
 ```
 
 正式 semantic 运行目录为 `logs/train/runs/2026-07-10_21-40-34`。其 Hydra 有效配置已确认 `trainer.max_epochs=800`，且不含 smoke 使用的 `limit_train_batches` 或 `limit_val_batches`。
+
+第二轮空间恢复后，`/media/cvrsg/DDD` 可用空间由 23 GB 增至 35 GB。当前实验 partition H5 与 semantic H5 数量复核仍分别为 36/8/8 和 36/8/8。
 
 ## 早期 Stage A smoke 诊断结果
 

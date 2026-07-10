@@ -11,6 +11,9 @@ The experiment has two paired stages:
 
 The experiment identifier is `M0+intensity`.
 
+Both partition and semantic training use `trainer.max_epochs=800`, while the
+validation frequency and all other optimization settings remain unchanged.
+
 ## Scientific Variable
 
 The only intentional model-input change is:
@@ -173,4 +176,3 @@ The primary run uses the same seed and unchanged optimization settings as M0. If
 - New semantic H5 caches for both stages.
 - Test metrics, per-class metrics, run IDs, SHA256 values, and LAS summaries.
 - A final M0 versus M0+intensity comparison report.
-

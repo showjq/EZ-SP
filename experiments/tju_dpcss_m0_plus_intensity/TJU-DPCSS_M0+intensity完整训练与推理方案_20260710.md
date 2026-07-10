@@ -56,8 +56,8 @@ post_cnn_point_hf:
 - 标签口径：`full16_ignore0`。
 - 原始 TJU 标签 0 为 ignore；原始标签 1..16 映射为训练 ID 0..15。
 - partition CNN：`4 -> 32 -> 32 -> 32`，仅输入维度由 3 改为 4。
-- partition 最大 epoch：150；验证频率：每 10 epoch；FP32。
-- semantic 最大 epoch：200；验证频率：每 10 epoch；FP32。
+- partition 最大 epoch：800；验证频率：每 10 epoch；FP32。
+- semantic 最大 epoch：800；验证频率：每 10 epoch；FP32。
 - semantic CNN 从本阶段 partition best 初始化，`freeze_cnn=False`。
 - loss、学习率、weight decay、SPT 宽度、采样半径和图参数与 M0 完全一致。
 - intensity 使用 LAS reader 已写入 H5 的 `[0,1]` 归一化值。

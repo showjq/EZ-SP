@@ -292,6 +292,7 @@ def test_tju_m0_plus_intensity_enters_shared_point_encoder(experiment):
     assert cfg.datamodule.num_hf_partition == 4
     assert cfg.model.net.point_cnn[0] == 4
     assert "pos" not in cfg.datamodule.partition_hf
+    assert cfg.trainer.max_epochs == 800
 
     if experiment.startswith("semantic/"):
         assert cfg.datamodule.custom_hash == (

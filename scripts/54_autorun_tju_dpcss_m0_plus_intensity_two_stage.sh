@@ -7,6 +7,7 @@ PYTHON_BIN="${PYTHON:-/home/cvrsg/anaconda3/envs/spt/bin/python}"
 BLOCKER_PID="${BLOCKER_PID:-}"
 WAIT_SECONDS="${WAIT_SECONDS:-300}"
 STAGE_A_MIN_MIOU="${STAGE_A_MIN_MIOU:-21.09202003479004}"
+START_AT="${START_AT:-stage_a_partition}"
 RUN_ID="${RUN_ID:-$(date +%Y-%m-%d_%H-%M-%S)}"
 LOG_ROOT="${LOG_ROOT:-$PROJECT/logs/m0_plus_intensity_autorun/$RUN_ID}"
 STATUS_FILE="$LOG_ROOT/status.txt"
@@ -56,7 +57,23 @@ run_logged() {
 extract_best_ckpt() {
   local log="$1"
   local best
-  best="$(sed -n 's/^.*Best ckpt path: //p' "$log" | tail -n 1 | tr -d '\r')"
+  best="$("$PYTHON_BIN" - "$log" <<'PY'
+import re
+import sys
+
+ansi_escape = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+marker = "Best ckpt path:"
+best = None
+with open(sys.argv[1], encoding="utf-8", errors="replace") as handle:
+    for line in handle:
+        clean = ansi_escape.sub("", line).strip()
+        if marker in clean:
+            best = clean.split(marker, 1)[1].strip()
+if best is None:
+    raise SystemExit(1)
+print(best)
+PY
+)"
   if [[ -z "$best" || "$best" == "None" || ! -f "$best" ]]; then
     echo "Could not resolve a valid best checkpoint from $log" >&2
     return 1
@@ -124,18 +141,36 @@ wait_for_gpu() {
   status "READY" "gpu" "no Python compute process detected"
 }
 
-require_fresh_outputs() {
-  local path
-  for path in \
-    "$STAGE_A_PARTITION_CKPT" \
-    "$STAGE_A_SEMANTIC_CKPT" \
-    "$STAGE_B_PARTITION_CKPT" \
-    "$STAGE_B_SEMANTIC_CKPT"; do
-    if [[ -e "$path" ]]; then
-      echo "M0+intensity fixed checkpoint already exists; refusing ambiguous rerun: $path" >&2
-      return 1
-    fi
-  done
+require_absent() {
+  local path="$1"
+  if [[ -e "$path" ]]; then
+    echo "M0+intensity output already exists; refusing ambiguous rerun: $path" >&2
+    return 1
+  fi
+}
+
+validate_start_state() {
+  case "$START_AT" in
+    stage_a_partition)
+      require_absent "$STAGE_A_PARTITION_CKPT"
+      require_absent "$STAGE_A_SEMANTIC_CKPT"
+      require_absent "$STAGE_B_PARTITION_CKPT"
+      require_absent "$STAGE_B_SEMANTIC_CKPT"
+      ;;
+    stage_a_semantic)
+      if [[ ! -f "$STAGE_A_PARTITION_CKPT" ]]; then
+        echo "START_AT=stage_a_semantic requires $STAGE_A_PARTITION_CKPT" >&2
+        return 1
+      fi
+      require_absent "$STAGE_A_SEMANTIC_CKPT"
+      require_absent "$STAGE_B_PARTITION_CKPT"
+      require_absent "$STAGE_B_SEMANTIC_CKPT"
+      ;;
+    *)
+      echo "Unsupported START_AT=$START_AT" >&2
+      return 2
+      ;;
+  esac
 }
 
 LAST_SEMANTIC_MIOU=""
@@ -146,25 +181,30 @@ run_stage() {
   local partition_ckpt="$3"
   local semantic_ckpt="$4"
   local export_script="$5"
+  local skip_partition="${6:-false}"
 
   run_logged "${stage}_path_check" \
     env PYTHON="$PYTHON_BIN" bash "$runner" path_check
   run_logged "${stage}_cache_counts_before" \
     env PYTHON="$PYTHON_BIN" bash "$runner" cache_counts
 
-  run_logged "${stage}_partition_smoke" \
-    env PYTHON="$PYTHON_BIN" bash "$runner" partition_smoke \
-      +trainer.limit_train_batches=1 +trainer.limit_val_batches=1 test=False
+  if [[ "$skip_partition" == "true" ]]; then
+    status "SKIPPED" "${stage}_partition" "resume checkpoint=$partition_ckpt"
+  else
+    run_logged "${stage}_partition_smoke" \
+      env PYTHON="$PYTHON_BIN" bash "$runner" partition_smoke \
+        +trainer.limit_train_batches=1 +trainer.limit_val_batches=1 test=False
 
-  run_logged "${stage}_partition_train" \
-    env PYTHON="$PYTHON_BIN" bash "$runner" partition_train
+    run_logged "${stage}_partition_train" \
+      env PYTHON="$PYTHON_BIN" bash "$runner" partition_train
 
-  local partition_best
-  partition_best="$(fix_best_ckpt \
-    "$LOG_ROOT/${stage}_partition_train.log" \
-    "$partition_ckpt" \
-    "${stage}_partition")"
-  status "FIXED" "${stage}_partition_checkpoint" "$partition_best -> $partition_ckpt"
+    local partition_best
+    partition_best="$(fix_best_ckpt \
+      "$LOG_ROOT/${stage}_partition_train.log" \
+      "$partition_ckpt" \
+      "${stage}_partition")"
+    status "FIXED" "${stage}_partition_checkpoint" "$partition_best -> $partition_ckpt"
+  fi
 
   run_logged "${stage}_semantic_smoke" \
     env PYTHON="$PYTHON_BIN" bash "$runner" semantic_smoke \
@@ -213,6 +253,7 @@ python=$PYTHON_BIN
 blocker_pid=$BLOCKER_PID
 wait_seconds=$WAIT_SECONDS
 stage_a_min_miou=$STAGE_A_MIN_MIOU
+start_at=$START_AT
 stage_a_partition_ckpt=$STAGE_A_PARTITION_CKPT
 stage_a_semantic_ckpt=$STAGE_A_SEMANTIC_CKPT
 stage_b_partition_ckpt=$STAGE_B_PARTITION_CKPT
@@ -220,15 +261,21 @@ stage_b_semantic_ckpt=$STAGE_B_SEMANTIC_CKPT
 EOF
 
   status "STARTED" "autorun" "run_id=$RUN_ID"
-  require_fresh_outputs
+  validate_start_state
   wait_for_gpu
+
+  local skip_stage_a_partition="false"
+  if [[ "$START_AT" == "stage_a_semantic" ]]; then
+    skip_stage_a_partition="true"
+  fi
 
   run_stage \
     "stage_a_v010_pctile2" \
     "$STAGE_A_RUNNER" \
     "$STAGE_A_PARTITION_CKPT" \
     "$STAGE_A_SEMANTIC_CKPT" \
-    "$STAGE_A_EXPORT"
+    "$STAGE_A_EXPORT" \
+    "$skip_stage_a_partition"
 
   stage_a_gate_passes | tee "$LOG_ROOT/stage_a_gate.txt"
   status "PASSED" "stage_a_gate" "test_miou=$LAST_SEMANTIC_MIOU minimum=$STAGE_A_MIN_MIOU"

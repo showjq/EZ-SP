@@ -62,7 +62,7 @@
 
 - [ ] Copy the M0 partition experiment settings and change only datamodule selection, tags, and logger name.
 - [ ] Copy the M0 semantic experiment settings and change only datamodule selection, tags, and logger name.
-- [ ] Preserve max epochs, validation frequency, precision, loss, learning rate, model widths, and `freeze_cnn=False`.
+- [ ] Set partition and semantic max epochs to 800; preserve validation frequency, precision, loss, learning rate, model widths, and `freeze_cnn=False`.
 - [ ] Run the targeted pytest test and confirm both configs compose with a four-channel first CNN layer.
 
 ### Task 4: Add Two-Stage Runner Scripts

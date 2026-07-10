@@ -2,20 +2,22 @@
 
 ## 当前状态
 
-2026-07-10 20:12 CST，M0+intensity 两阶段实验已在 4090 上开始执行：
+2026-07-10 21:04 CST，M0+intensity 两阶段实验已按 800 最大 epoch 重新执行：
 
 ```text
-autorun run ID: 2026-07-10_20-11-56
+autorun run ID: 2026-07-10_21-03-25
 state:          RUNNING
 step:           stage_a_v010_pctile2_partition_train
-autorun PID:    1023833
-train PID:      1024246
+autorun PID:    1053427
+train PID:      1053838
+effective max_epochs: 800
+observed progress: approximately epoch 69 at first health check
 ```
 
 状态文件：
 
 ```text
-logs/m0_plus_intensity_autorun/2026-07-10_20-11-56/status.txt
+logs/m0_plus_intensity_autorun/2026-07-10_21-03-25/status.txt
 ```
 
 总启动日志：
@@ -27,7 +29,7 @@ logs/m0_plus_intensity_autorun/launcher_20260710.log
 Stage A 正式 partition 日志：
 
 ```text
-logs/m0_plus_intensity_autorun/2026-07-10_20-11-56/stage_a_v010_pctile2_partition_train.log
+logs/m0_plus_intensity_autorun/2026-07-10_21-03-25/stage_a_v010_pctile2_partition_train.log
 ```
 
 ## 进程处理记录
@@ -62,7 +64,7 @@ m0_plus_intensity
 
 ```text
 M0+intensity static verification passed
-19 passed in 6.57s
+19 passed in 7.34s
 ```
 
 已验证：
@@ -73,6 +75,7 @@ M0+intensity static verification passed
 - `model.net.point_cnn[0]=4`。
 - XYZ 不在 `partition_hf` 中。
 - semantic `post_cnn_point_hf=[elevation,rgb]`。
+- partition 与 semantic 的 `trainer.max_epochs` 均解析为 800。
 - 运行、导出和 autorun 脚本均通过 `bash -n`。
 - LAS 最长新字段 `m0_plus_intensity_pred_tju_label` 为 32 字节。
 - 四个固定 checkpoint 在启动前均不存在。
@@ -120,10 +123,21 @@ test=False
 
 并加入静态回归检查后重新启动。
 
-第二次启动命令：
+第二次 autorun 已完成 150-epoch 上限下的 Stage A partition 训练与测试，但在固定 best checkpoint 时停止。根因是日志中的 checkpoint 路径末尾包含 ANSI 颜色码，旧解析器将颜色码误当成文件名的一部分。该 run 的 best 为 `epoch_119.ckpt`，`test/omiou=90.668212890625`；由于随后将实验最大 epoch 改为 800，该结果只保留为诊断记录，不固定、不用于 semantic。
+
+已改用 Python 正则清除 ANSI 控制序列，并用真实日志验证可准确解析：
+
+```text
+logs/train/runs/2026-07-10_20-12-07/checkpoints/epoch_119.ckpt
+```
+
+同时增加 `START_AT` 续跑状态机。当前 800-epoch 实验从 `START_AT=stage_a_partition` 重新开始。
+
+当前 800-epoch 启动命令：
 
 ```bash
 nohup env \
+  START_AT=stage_a_partition \
   WAIT_SECONDS=60 \
   PYTHON=/home/cvrsg/anaconda3/envs/spt/bin/python \
   bash scripts/54_autorun_tju_dpcss_m0_plus_intensity_two_stage.sh \
@@ -131,7 +145,7 @@ nohup env \
   2>&1 < /dev/null &
 ```
 
-## Stage A smoke 结果
+## 早期 Stage A smoke 诊断结果
 
 ```text
 started:   2026-07-10 20:11:56

@@ -10,7 +10,7 @@ optimized_metric: val/omiou
 tags: [tju_dpcss, m0_plus_intensity, ezsp, rgbi, r20, pctile2, full16ignore0, partition]
 
 trainer:
-  max_epochs: 150
+  max_epochs: 800
   check_val_every_n_epoch: 10
   precision: 32
 

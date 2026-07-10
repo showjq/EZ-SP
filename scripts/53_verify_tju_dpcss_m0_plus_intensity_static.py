@@ -53,13 +53,13 @@ def verify_configs() -> None:
         "configs/experiment/partition/tju_dpcss_m0_plus_intensity_ezsp.yaml",
         "override /datamodule: partition/tju_dpcss_m0_plus_intensity_ezsp.yaml",
         "optimized_metric: val/omiou",
-        "max_epochs: 150",
+        "max_epochs: 800",
     )
     require_contains(
         "configs/experiment/semantic/tju_dpcss_m0_plus_intensity_ezsp.yaml",
         "override /datamodule: semantic/tju_dpcss_m0_plus_intensity_ezsp.yaml",
         "optimized_metric: val/miou",
-        "max_epochs: 200",
+        "max_epochs: 800",
         "train_cnn_from_scratch: False",
         "freeze_cnn: False",
     )
@@ -110,6 +110,9 @@ def verify_scripts() -> None:
     require_contains(
         "scripts/54_autorun_tju_dpcss_m0_plus_intensity_two_stage.sh",
         "STAGE_A_MIN_MIOU",
+        "START_AT",
+        "stage_a_semantic",
+        "ansi_escape",
         "partition_smoke",
         "partition_train",
         "semantic_smoke",

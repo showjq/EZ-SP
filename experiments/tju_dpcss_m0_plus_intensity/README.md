@@ -22,6 +22,7 @@ bash scripts/49_run_tju_dpcss_m0_plus_intensity_ezsp.sh path_check
 ```
 
 Stage A 使用 `voxel=0.1, pc_tiling=2`；通过门控后，Stage B 使用 `voxel=0.03, pc_tiling=3`。
+Partition 与 semantic 的 `trainer.max_epochs` 均为 800，验证频率保持每 10 epoch 一次。
 
 GPU 被其他任务占用时，可使用排队执行器：
 

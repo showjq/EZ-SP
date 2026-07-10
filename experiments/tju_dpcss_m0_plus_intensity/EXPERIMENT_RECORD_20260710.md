@@ -2,22 +2,23 @@
 
 ## 当前状态
 
-2026-07-10 21:04 CST，M0+intensity 两阶段实验已按 800 最大 epoch 重新执行：
+2026-07-10 21:45 CST，M0+intensity 两阶段实验已完成 Stage A partition，并从修复后的 semantic 阶段继续执行：
 
 ```text
-autorun run ID: 2026-07-10_21-03-25
+partition run ID: 2026-07-10_21-03-25
+semantic resume run ID: 2026-07-10_21-33-11
 state:          RUNNING
-step:           stage_a_v010_pctile2_partition_train
-autorun PID:    1053427
-train PID:      1053838
+step:           stage_a_v010_pctile2_semantic_train
+autorun PID:    1072603
+train PID:      1078482
 effective max_epochs: 800
-observed progress: approximately epoch 69 at first health check
+observed progress: epoch 40; val/miou=18.924543380737305
 ```
 
 状态文件：
 
 ```text
-logs/m0_plus_intensity_autorun/2026-07-10_21-03-25/status.txt
+logs/m0_plus_intensity_autorun/2026-07-10_21-33-11/status.txt
 ```
 
 总启动日志：
@@ -26,10 +27,10 @@ logs/m0_plus_intensity_autorun/2026-07-10_21-03-25/status.txt
 logs/m0_plus_intensity_autorun/launcher_20260710.log
 ```
 
-Stage A 正式 partition 日志：
+Stage A 正式 semantic 日志：
 
 ```text
-logs/m0_plus_intensity_autorun/2026-07-10_21-03-25/stage_a_v010_pctile2_partition_train.log
+logs/m0_plus_intensity_autorun/2026-07-10_21-33-11/stage_a_v010_pctile2_semantic_train.log
 ```
 
 ## 进程处理记录
@@ -145,6 +146,49 @@ nohup env \
   2>&1 < /dev/null &
 ```
 
+### 800-epoch Stage A partition 结果
+
+正式 partition 训练已运行至 epoch 800，best checkpoint 取自：
+
+```text
+logs/train/runs/2026-07-10_21-03-35/checkpoints/epoch_319.ckpt
+```
+
+固定资产与校验值：
+
+```text
+ckpt/tju_dpcss_m0_plus_intensity_v010_pctile2_partition.ckpt
+SHA256=cdf4736241b8555e178415a472949f6e99d01f836bfabc5494e67f30171f602b
+```
+
+partition test 指标：
+
+```text
+test/omiou=90.78870391845703
+test/ooa=98.21717071533203
+test/omacc=94.86744689941406
+test/n_sp=84085
+test/points_per_superpoint=28.16712760925293
+```
+
+### 磁盘与 H5 修复
+
+首次 semantic smoke 在生成 train H5 时因 `/media/cvrsg/DDD` 空间耗尽停止。已执行以下恢复流程：
+
+1. 将 2 组旧 M0 LAS 输出和 3 组旧 M0 semantic H5 先复制到飞牛 NAS，再用 `rsync --dry-run` 独立验证后清理源目录；归档约 26 GB。
+2. 保留当前实验复用的 partition H5，不移动、不重建。
+3. 使用 `scripts/57_validate_h5_cache.py` 检测到唯一截断文件 `road1-1__TILE_4_OF_4.h5`，仅删除该损坏文件并由预处理自动重建。
+4. 从 `START_AT=stage_a_semantic` 续跑，semantic H5 已补齐为 train/val/test=`36/8/8`。
+5. 对全部 52 个 semantic H5 逐文件打开并读取所有 dataset 尾部，结果为 `checked=52 failed=0`。
+
+NAS 归档根目录：
+
+```text
+/mnt/nas/MapMind/Dataset/TJU-DPCSS v2/EZ-SP_M0_Archive_20260710
+```
+
+正式 semantic 运行目录为 `logs/train/runs/2026-07-10_21-40-34`。其 Hydra 有效配置已确认 `trainer.max_epochs=800`，且不含 smoke 使用的 `limit_train_batches` 或 `limit_val_batches`。
+
 ## 早期 Stage A smoke 诊断结果
 
 ```text
@@ -175,9 +219,9 @@ Stage A partition smoke
 
 ### Stage A
 
-- partition best epoch/path/SHA256：运行中
-- partition test metrics：运行中
-- semantic cache counts：待生成，目标 36/8/8
+- partition best epoch/path/SHA256：epoch 319，已固定并记录 SHA256
+- partition test metrics：已完成，`test/omiou=90.78870391845703`
+- semantic cache counts：已生成并通过完整性校验，36/8/8
 - semantic best epoch/path/SHA256：待生成
 - semantic test metrics：待生成
 - 两景 LAS summary：待生成

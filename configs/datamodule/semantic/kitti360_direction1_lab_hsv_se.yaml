@@ -1,0 +1,23 @@
+# @package datamodule
+
+defaults:
+  - /datamodule/semantic/kitti360.yaml
+  - /datamodule/partition/kitti360_direction1_lab_hsv_se.yaml
+  - /datamodule/semantic/default_ezsp.yaml
+
+# Must be produced by training experiment=partition/kitti360_direction1_lab_hsv_se.
+pretrained_cnn_ckpt_path: ${paths.root_dir}/ckpt/direction1_partition_kitti360.ckpt
+pretrained_cnn_dim_without_in_dim: [32, 32, 32]
+pretrained_cnn_kernel_size: [7, 3, 3]
+
+contour_prior_min_size: [5, 30, 90]
+
+partition_hf:
+  - 'hsv'
+  - 'lab'
+
+post_cnn_point_hf:
+  - 'elevation'
+  - 'hsv'
+  - 'lab'
+

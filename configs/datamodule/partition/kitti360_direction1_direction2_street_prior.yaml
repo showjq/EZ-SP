@@ -1,0 +1,21 @@
+# @package datamodule
+
+defaults:
+  - /datamodule/partition/kitti360_direction1_lab_hsv_se.yaml
+
+# Direction-1 + Direction-2:
+# keep direction-1 HSV+LAB CNN-SE inputs, and add street-scene topology priors.
+extra_point_hf:
+  - 'elevation'
+
+contour_prior_spatial_scale: [1.0, 1.0, 1.35]
+contour_prior_street_prior: True
+contour_prior_street_prior_elevation_key: 'elevation'
+contour_prior_street_prior_ground_threshold: 0.035
+contour_prior_street_prior_ground_horizontal_boost: 0.65
+contour_prior_street_prior_ground_vertical_penalty: 1.75
+contour_prior_street_prior_elevated_vertical_boost: 0.70
+contour_prior_street_prior_elevated_horizontal_penalty: 0.70
+contour_prior_street_prior_cross_ground_penalty: 1.25
+contour_prior_street_prior_min_weight: 0.15
+contour_prior_street_prior_max_weight: 4.0

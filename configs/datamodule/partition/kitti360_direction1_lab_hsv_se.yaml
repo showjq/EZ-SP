@@ -1,0 +1,13 @@
+# @package datamodule
+
+defaults:
+  - /datamodule/semantic/kitti360.yaml
+  - /datamodule/partition/default_ezsp.yaml
+
+# Direction-1 EZ-SP: use illumination-robust color spaces for the CNN input.
+partition_hf:
+  - 'hsv'
+  - 'lab'
+
+contour_prior_min_size: [5]
+

@@ -1,0 +1,10 @@
+# @package _global_
+
+defaults:
+  - /experiment/semantic/kitti360_direction1_lab_hsv_se.yaml
+  - override /datamodule: semantic/kitti360_direction1_direction2_street_prior.yaml
+
+logger:
+  wandb:
+    project: kitti360_direction1_direction2_ezsp
+    name: semantic_lab_hsv_se_street_prior

@@ -1,0 +1,21 @@
+# @package datamodule
+
+defaults:
+  - /datamodule/semantic/kitti360_direction1_direction2_street_prior.yaml
+
+# Direction-1 + Direction-2 partition checkpoint reused under a dedicated
+# Direction-1+2+3 name so artifacts remain isolated.
+pretrained_cnn_ckpt_path: ${paths.root_dir}/ckpt/direction1_direction2_direction3_partition_kitti360.ckpt
+
+# Direction-3 loss needs these segment-wise traditional geometry descriptors
+# to be computed and loaded, while leaving them out of the SPT input features.
+extra_segment_hf:
+  - normal
+  - log_length
+  - log_surface
+  - log_volume
+  - log_size
+  - curvature
+  - linearity
+  - planarity
+  - scattering

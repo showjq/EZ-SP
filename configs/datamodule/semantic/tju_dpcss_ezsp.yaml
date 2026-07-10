@@ -1,0 +1,25 @@
+# @package datamodule
+defaults:
+  - /datamodule/semantic/tju_dpcss.yaml
+  - /datamodule/partition/tju_dpcss_ezsp.yaml
+  - /datamodule/semantic/default_ezsp.yaml
+
+# The official KITTI-360 checkpoint is the closest public city-street model,
+# but it is RGB-only. The semantic stage uses the TJU RGBIXYZ partition CNN
+# produced by experiment=partition/tju_dpcss_rgbixyz_ezsp.
+pretrained_cnn_ckpt_path: ${paths.root_dir}/ckpt/tju_dpcss_rgbixyz_partition.ckpt
+pretrained_cnn_dim_without_in_dim: [32, 32, 32]
+pretrained_cnn_kernel_size: [7, 3, 3]
+
+contour_prior_min_size: [5, 30, 90]
+
+# CNN input and post-CNN point features: RGB + Intensity + XYZ.
+partition_hf:
+  - rgb
+  - intensity
+  - pos
+
+post_cnn_point_hf:
+  - rgb
+  - intensity
+  - pos

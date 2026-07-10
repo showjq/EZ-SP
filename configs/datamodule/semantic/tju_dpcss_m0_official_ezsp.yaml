@@ -1,0 +1,26 @@
+# @package datamodule
+defaults:
+  - /datamodule/semantic/tju_dpcss_m0_official.yaml
+  - /datamodule/partition/tju_dpcss_m0_official_ezsp.yaml
+  - /datamodule/semantic/default_ezsp.yaml
+
+# Train with experiment=partition/tju_dpcss_m0_official_ezsp first, then point
+# this path to the selected partition checkpoint.
+pretrained_cnn_ckpt_path: ${paths.root_dir}/ckpt/tju_dpcss_m0_official_partition.ckpt
+pretrained_cnn_dim_without_in_dim: [32, 32, 32]
+pretrained_cnn_kernel_size: [7, 3, 3]
+
+# Semantic EZ-SP preprocessing builds a NAG cache with pretrained CNN features
+# and must not reuse the partition-stage DataBatch cache.
+custom_hash: tju_dpcss_m0_official_semantic_rgb_r20_pctile2_full16ignore0
+
+contour_prior_min_size: [5, 30, 90]
+contour_prior_street_prior: False
+
+# Match official KITTI-360 EZ-SP: RGB for the CNN, elevation+RGB after CNN.
+partition_hf:
+  - rgb
+
+post_cnn_point_hf:
+  - elevation
+  - rgb

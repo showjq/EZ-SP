@@ -1,0 +1,28 @@
+# @package datamodule
+
+defaults:
+  - /datamodule/semantic/tju_dpcss.yaml
+  - /datamodule/partition/default_ezsp.yaml
+
+# CNN input: RGB + Intensity + XYZ.
+partition_hf:
+  - rgb
+  - intensity
+  - pos
+
+contour_prior_min_size: [5]
+
+# Street-scene contour prior, adapted from the KITTI-360 city-street setup.
+extra_point_hf:
+  - elevation
+contour_prior_spatial_scale: [1.0, 1.0, 1.35]
+contour_prior_street_prior: True
+contour_prior_street_prior_elevation_key: elevation
+contour_prior_street_prior_ground_threshold: 0.035
+contour_prior_street_prior_ground_horizontal_boost: 0.65
+contour_prior_street_prior_ground_vertical_penalty: 1.75
+contour_prior_street_prior_elevated_vertical_boost: 0.70
+contour_prior_street_prior_elevated_horizontal_penalty: 0.70
+contour_prior_street_prior_cross_ground_penalty: 1.25
+contour_prior_street_prior_min_weight: 0.15
+contour_prior_street_prior_max_weight: 4.0

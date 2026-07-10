@@ -1,0 +1,24 @@
+# @package _global_
+
+defaults:
+  - /experiment/semantic/kitti360_direction1_direction2_street_prior.yaml
+  - override /datamodule: semantic/kitti360_direction1_direction2_direction3_boundary_loss.yaml
+
+model:
+  boundary_geometry_loss_weight: 0.05
+  boundary_geometry_loss_keys:
+    - curvature
+    - linearity
+    - planarity
+    - scattering
+    - elevation
+  boundary_geometry_loss_normal_key: normal
+  boundary_geometry_loss_threshold: 0.15
+  boundary_geometry_loss_temperature: 0.05
+  boundary_geometry_loss_margin: 0.75
+  boundary_geometry_loss_max_edges: 200000
+
+logger:
+  wandb:
+    project: kitti360_direction1_direction2_direction3_ezsp
+    name: semantic_lab_hsv_se_street_prior_boundary_loss

@@ -1,0 +1,648 @@
+{
+  "experiment": "semantic/tju_dpcss_m0_official_ezsp",
+  "label_space": {
+    "train_id": "0..15",
+    "tju_label": "1..16",
+    "mapping": "m0_pred_tju_label = m0_pred_train_id + 1",
+    "class_names_train_id_order": [
+      "road",
+      "sidewalk",
+      "road_marking",
+      "curb",
+      "fence",
+      "building",
+      "pole",
+      "tree",
+      "non_map_object",
+      "manhole",
+      "electric_box",
+      "seat",
+      "traffic_cone",
+      "bollard",
+      "power_line",
+      "road_divider"
+    ]
+  },
+  "semantic_ckpt": "ckpt/tju_dpcss_m0_v003m_pctile3_official_semantic.ckpt",
+  "semantic_ckpt_sha256": "7b0d9b744aeb417c3225b6b99580a2b6d0d34288f2e83417380f8ec421afb9a4",
+  "partition_ckpt": "ckpt/tju_dpcss_m0_v003m_pctile3_official_partition.ckpt",
+  "partition_ckpt_sha256": "92293e1bb930771c74e8d2fc744cabc0de444fed0bc5d8c677fb45203e238175",
+  "output_dir": "outputs/m0_v003m_pctile3_best_full_scene_las_20260710",
+  "device": "cuda:0",
+  "hydra_overrides": [
+    "datamodule.voxel=0.03",
+    "datamodule.pc_tiling=3",
+    "datamodule.custom_hash=tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0"
+  ],
+  "processed_hash": "tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0",
+  "scenes": {
+    "road1-2": {
+      "scene_id": "road1-2",
+      "raw_las_path": "/media/cvrsg/DDD/EZSP/TJU-DPCSS v2/road1-2-label-hier.las",
+      "output_las_path": "outputs/m0_v003m_pctile3_best_full_scene_las_20260710/road1-2_m0_best_pred.las",
+      "points": 60364040,
+      "tiles": [
+        {
+          "tile": "road1-2__TILE_1_OF_8",
+          "processed_path": "/media/cvrsg/DDD/EZSP/Extended-EZSP-workspace/TJU-DPCSS/processed/test/tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0/road1-2__TILE_1_OF_8.h5",
+          "tile_x_zero_based": 0,
+          "steps": 3,
+          "points": 7545502,
+          "mapping_stats": {
+            "raw_points": 7545502,
+            "cached_voxels": 2277070,
+            "raw_unique_voxels": 2277070,
+            "cached_unique_voxels": 2277070,
+            "unmatched_raw_points": 10,
+            "unmatched_unique_voxels": 2,
+            "nearest_max_sq_coord_distance": 1.0
+          },
+          "pred_train_id_hist": {
+            "0": 9970,
+            "1": 410254,
+            "2": 45,
+            "3": 3253,
+            "4": 42885,
+            "6": 492172,
+            "7": 6561754,
+            "8": 8052,
+            "13": 1801,
+            "14": 15316
+          }
+        },
+        {
+          "tile": "road1-2__TILE_2_OF_8",
+          "processed_path": "/media/cvrsg/DDD/EZSP/Extended-EZSP-workspace/TJU-DPCSS/processed/test/tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0/road1-2__TILE_2_OF_8.h5",
+          "tile_x_zero_based": 1,
+          "steps": 3,
+          "points": 7545503,
+          "mapping_stats": {
+            "raw_points": 7545503,
+            "cached_voxels": 1710654,
+            "raw_unique_voxels": 1710654,
+            "cached_unique_voxels": 1710654,
+            "unmatched_raw_points": 0,
+            "unmatched_unique_voxels": 0,
+            "nearest_max_sq_coord_distance": 0.0
+          },
+          "pred_train_id_hist": {
+            "0": 88833,
+            "1": 422073,
+            "3": 45,
+            "4": 147802,
+            "5": 485551,
+            "6": 600551,
+            "7": 5718015,
+            "8": 491,
+            "9": 11,
+            "10": 81032,
+            "13": 87,
+            "14": 916,
+            "15": 96
+          }
+        },
+        {
+          "tile": "road1-2__TILE_3_OF_8",
+          "processed_path": "/media/cvrsg/DDD/EZSP/Extended-EZSP-workspace/TJU-DPCSS/processed/test/tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0/road1-2__TILE_3_OF_8.h5",
+          "tile_x_zero_based": 2,
+          "steps": 3,
+          "points": 7545504,
+          "mapping_stats": {
+            "raw_points": 7545504,
+            "cached_voxels": 1743534,
+            "raw_unique_voxels": 1743537,
+            "cached_unique_voxels": 1743534,
+            "unmatched_raw_points": 9,
+            "unmatched_unique_voxels": 3,
+            "nearest_max_sq_coord_distance": 1.0
+          },
+          "pred_train_id_hist": {
+            "0": 9682,
+            "1": 2108158,
+            "2": 49568,
+            "3": 78877,
+            "4": 231648,
+            "5": 122,
+            "6": 259111,
+            "7": 4789730,
+            "8": 1304,
+            "10": 28,
+            "14": 17260,
+            "15": 16
+          }
+        },
+        {
+          "tile": "road1-2__TILE_4_OF_8",
+          "processed_path": "/media/cvrsg/DDD/EZSP/Extended-EZSP-workspace/TJU-DPCSS/processed/test/tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0/road1-2__TILE_4_OF_8.h5",
+          "tile_x_zero_based": 3,
+          "steps": 3,
+          "points": 7545510,
+          "mapping_stats": {
+            "raw_points": 7545510,
+            "cached_voxels": 1501652,
+            "raw_unique_voxels": 1501652,
+            "cached_unique_voxels": 1501652,
+            "unmatched_raw_points": 0,
+            "unmatched_unique_voxels": 0,
+            "nearest_max_sq_coord_distance": 0.0
+          },
+          "pred_train_id_hist": {
+            "0": 1443524,
+            "1": 1347340,
+            "2": 123154,
+            "3": 140800,
+            "4": 317172,
+            "5": 217,
+            "6": 75034,
+            "7": 4077519,
+            "8": 9529,
+            "9": 103,
+            "10": 149,
+            "11": 853,
+            "13": 6027,
+            "14": 4089
+          }
+        },
+        {
+          "tile": "road1-2__TILE_5_OF_8",
+          "processed_path": "/media/cvrsg/DDD/EZSP/Extended-EZSP-workspace/TJU-DPCSS/processed/test/tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0/road1-2__TILE_5_OF_8.h5",
+          "tile_x_zero_based": 4,
+          "steps": 3,
+          "points": 7545502,
+          "mapping_stats": {
+            "raw_points": 7545502,
+            "cached_voxels": 844730,
+            "raw_unique_voxels": 844734,
+            "cached_unique_voxels": 844730,
+            "unmatched_raw_points": 94,
+            "unmatched_unique_voxels": 4,
+            "nearest_max_sq_coord_distance": 1.0
+          },
+          "pred_train_id_hist": {
+            "0": 5622796,
+            "1": 16500,
+            "2": 592112,
+            "3": 42371,
+            "4": 398399,
+            "5": 3382,
+            "6": 21511,
+            "7": 807438,
+            "8": 22284,
+            "9": 25,
+            "12": 346,
+            "13": 6420,
+            "14": 11918
+          }
+        },
+        {
+          "tile": "road1-2__TILE_6_OF_8",
+          "processed_path": "/media/cvrsg/DDD/EZSP/Extended-EZSP-workspace/TJU-DPCSS/processed/test/tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0/road1-2__TILE_6_OF_8.h5",
+          "tile_x_zero_based": 5,
+          "steps": 3,
+          "points": 7545508,
+          "mapping_stats": {
+            "raw_points": 7545508,
+            "cached_voxels": 584881,
+            "raw_unique_voxels": 584881,
+            "cached_unique_voxels": 584881,
+            "unmatched_raw_points": 0,
+            "unmatched_unique_voxels": 0,
+            "nearest_max_sq_coord_distance": 0.0
+          },
+          "pred_train_id_hist": {
+            "0": 4365342,
+            "1": 123752,
+            "2": 217631,
+            "3": 90507,
+            "4": 732142,
+            "6": 451748,
+            "7": 1524947,
+            "8": 6723,
+            "11": 9,
+            "12": 202,
+            "13": 31990,
+            "14": 515
+          }
+        },
+        {
+          "tile": "road1-2__TILE_7_OF_8",
+          "processed_path": "/media/cvrsg/DDD/EZSP/Extended-EZSP-workspace/TJU-DPCSS/processed/test/tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0/road1-2__TILE_7_OF_8.h5",
+          "tile_x_zero_based": 6,
+          "steps": 3,
+          "points": 7545505,
+          "mapping_stats": {
+            "raw_points": 7545505,
+            "cached_voxels": 1625128,
+            "raw_unique_voxels": 1625129,
+            "cached_unique_voxels": 1625128,
+            "unmatched_raw_points": 37,
+            "unmatched_unique_voxels": 3,
+            "nearest_max_sq_coord_distance": 1.0
+          },
+          "pred_train_id_hist": {
+            "0": 1734270,
+            "1": 1345536,
+            "2": 152891,
+            "3": 194946,
+            "4": 282417,
+            "5": 2033,
+            "6": 402442,
+            "7": 3338794,
+            "8": 31847,
+            "9": 95,
+            "13": 22263,
+            "14": 36777,
+            "15": 1194
+          }
+        },
+        {
+          "tile": "road1-2__TILE_8_OF_8",
+          "processed_path": "/media/cvrsg/DDD/EZSP/Extended-EZSP-workspace/TJU-DPCSS/processed/test/tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0/road1-2__TILE_8_OF_8.h5",
+          "tile_x_zero_based": 7,
+          "steps": 3,
+          "points": 7545506,
+          "mapping_stats": {
+            "raw_points": 7545506,
+            "cached_voxels": 1928249,
+            "raw_unique_voxels": 1928249,
+            "cached_unique_voxels": 1928249,
+            "unmatched_raw_points": 3,
+            "unmatched_unique_voxels": 1,
+            "nearest_max_sq_coord_distance": 1.0
+          },
+          "pred_train_id_hist": {
+            "0": 2395691,
+            "1": 1609175,
+            "2": 188644,
+            "3": 293810,
+            "4": 483399,
+            "5": 205,
+            "6": 259087,
+            "7": 2252179,
+            "8": 12968,
+            "14": 21660,
+            "15": 28688
+          }
+        }
+      ],
+      "coverage_min": 1,
+      "coverage_max": 1,
+      "coverage_hist": {
+        "1": 60364040
+      },
+      "pred_train_id_hist": {
+        "0": 15670108,
+        "1": 7382788,
+        "2": 1324045,
+        "3": 844609,
+        "4": 2635864,
+        "5": 491510,
+        "6": 2561656,
+        "7": 29070376,
+        "8": 93198,
+        "9": 234,
+        "10": 81209,
+        "11": 862,
+        "12": 548,
+        "13": 68588,
+        "14": 108451,
+        "15": 29994
+      },
+      "pred_tju_label_hist": {
+        "1": 15670108,
+        "2": 7382788,
+        "3": 1324045,
+        "4": 844609,
+        "5": 2635864,
+        "6": 491510,
+        "7": 2561656,
+        "8": 29070376,
+        "9": 93198,
+        "10": 234,
+        "11": 81209,
+        "12": 862,
+        "13": 548,
+        "14": 68588,
+        "15": 108451,
+        "16": 29994
+      },
+      "extra_dims": [
+        "m0_pred_train_id",
+        "m0_pred_tju_label",
+        "m0_pred_red",
+        "m0_pred_green",
+        "m0_pred_blue"
+      ]
+    },
+    "road3-2-1": {
+      "scene_id": "road3-2-1",
+      "raw_las_path": "/media/cvrsg/DDD/EZSP/TJU-DPCSS v2/road3-2-1-label-hier.las",
+      "output_las_path": "outputs/m0_v003m_pctile3_best_full_scene_las_20260710/road3-2-1_m0_best_pred.las",
+      "points": 69788910,
+      "tiles": [
+        {
+          "tile": "road3-2-1__TILE_1_OF_8",
+          "processed_path": "/media/cvrsg/DDD/EZSP/Extended-EZSP-workspace/TJU-DPCSS/processed/test/tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0/road3-2-1__TILE_1_OF_8.h5",
+          "tile_x_zero_based": 0,
+          "steps": 3,
+          "points": 8723612,
+          "mapping_stats": {
+            "raw_points": 8723612,
+            "cached_voxels": 1217809,
+            "raw_unique_voxels": 1217811,
+            "cached_unique_voxels": 1217809,
+            "unmatched_raw_points": 9,
+            "unmatched_unique_voxels": 3,
+            "nearest_max_sq_coord_distance": 1.0
+          },
+          "pred_train_id_hist": {
+            "0": 3174764,
+            "1": 859509,
+            "2": 266399,
+            "3": 139113,
+            "4": 1550335,
+            "5": 14429,
+            "6": 161381,
+            "7": 1492787,
+            "8": 881157,
+            "12": 2659,
+            "13": 15604,
+            "14": 59,
+            "15": 165416
+          }
+        },
+        {
+          "tile": "road3-2-1__TILE_2_OF_8",
+          "processed_path": "/media/cvrsg/DDD/EZSP/Extended-EZSP-workspace/TJU-DPCSS/processed/test/tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0/road3-2-1__TILE_2_OF_8.h5",
+          "tile_x_zero_based": 1,
+          "steps": 3,
+          "points": 8723613,
+          "mapping_stats": {
+            "raw_points": 8723613,
+            "cached_voxels": 1243699,
+            "raw_unique_voxels": 1243700,
+            "cached_unique_voxels": 1243699,
+            "unmatched_raw_points": 3,
+            "unmatched_unique_voxels": 1,
+            "nearest_max_sq_coord_distance": 1.0
+          },
+          "pred_train_id_hist": {
+            "0": 3867598,
+            "1": 828570,
+            "2": 386714,
+            "3": 81980,
+            "4": 1063369,
+            "5": 30146,
+            "6": 21468,
+            "7": 1533855,
+            "8": 765918,
+            "9": 42,
+            "12": 15,
+            "13": 33120,
+            "15": 110818
+          }
+        },
+        {
+          "tile": "road3-2-1__TILE_3_OF_8",
+          "processed_path": "/media/cvrsg/DDD/EZSP/Extended-EZSP-workspace/TJU-DPCSS/processed/test/tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0/road3-2-1__TILE_3_OF_8.h5",
+          "tile_x_zero_based": 2,
+          "steps": 3,
+          "points": 8723613,
+          "mapping_stats": {
+            "raw_points": 8723613,
+            "cached_voxels": 992428,
+            "raw_unique_voxels": 992428,
+            "cached_unique_voxels": 992428,
+            "unmatched_raw_points": 0,
+            "unmatched_unique_voxels": 0,
+            "nearest_max_sq_coord_distance": 0.0
+          },
+          "pred_train_id_hist": {
+            "0": 4738976,
+            "1": 933284,
+            "2": 522749,
+            "3": 132635,
+            "4": 378557,
+            "5": 278535,
+            "6": 190389,
+            "7": 1081508,
+            "8": 306358,
+            "9": 404,
+            "10": 9854,
+            "12": 296,
+            "13": 66088,
+            "14": 31,
+            "15": 83949
+          }
+        },
+        {
+          "tile": "road3-2-1__TILE_4_OF_8",
+          "processed_path": "/media/cvrsg/DDD/EZSP/Extended-EZSP-workspace/TJU-DPCSS/processed/test/tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0/road3-2-1__TILE_4_OF_8.h5",
+          "tile_x_zero_based": 3,
+          "steps": 3,
+          "points": 8723615,
+          "mapping_stats": {
+            "raw_points": 8723615,
+            "cached_voxels": 1180973,
+            "raw_unique_voxels": 1180973,
+            "cached_unique_voxels": 1180973,
+            "unmatched_raw_points": 0,
+            "unmatched_unique_voxels": 0,
+            "nearest_max_sq_coord_distance": 0.0
+          },
+          "pred_train_id_hist": {
+            "0": 4067135,
+            "1": 1053171,
+            "2": 76256,
+            "3": 171732,
+            "4": 136086,
+            "5": 2230495,
+            "6": 119079,
+            "7": 366707,
+            "8": 74168,
+            "9": 6224,
+            "11": 171153,
+            "12": 1603,
+            "13": 19091,
+            "14": 16,
+            "15": 230699
+          }
+        },
+        {
+          "tile": "road3-2-1__TILE_5_OF_8",
+          "processed_path": "/media/cvrsg/DDD/EZSP/Extended-EZSP-workspace/TJU-DPCSS/processed/test/tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0/road3-2-1__TILE_5_OF_8.h5",
+          "tile_x_zero_based": 4,
+          "steps": 3,
+          "points": 8723612,
+          "mapping_stats": {
+            "raw_points": 8723612,
+            "cached_voxels": 1464702,
+            "raw_unique_voxels": 1464705,
+            "cached_unique_voxels": 1464702,
+            "unmatched_raw_points": 279,
+            "unmatched_unique_voxels": 5,
+            "nearest_max_sq_coord_distance": 1.0
+          },
+          "pred_train_id_hist": {
+            "0": 3773903,
+            "1": 1456633,
+            "2": 70867,
+            "3": 240759,
+            "4": 97221,
+            "5": 1915010,
+            "6": 51335,
+            "7": 740832,
+            "8": 2013,
+            "9": 9071,
+            "11": 156948,
+            "13": 702,
+            "14": 1406,
+            "15": 206912
+          }
+        },
+        {
+          "tile": "road3-2-1__TILE_6_OF_8",
+          "processed_path": "/media/cvrsg/DDD/EZSP/Extended-EZSP-workspace/TJU-DPCSS/processed/test/tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0/road3-2-1__TILE_6_OF_8.h5",
+          "tile_x_zero_based": 5,
+          "steps": 3,
+          "points": 8723615,
+          "mapping_stats": {
+            "raw_points": 8723615,
+            "cached_voxels": 1202127,
+            "raw_unique_voxels": 1202127,
+            "cached_unique_voxels": 1202127,
+            "unmatched_raw_points": 0,
+            "unmatched_unique_voxels": 0,
+            "nearest_max_sq_coord_distance": 0.0
+          },
+          "pred_train_id_hist": {
+            "0": 3499926,
+            "1": 1225495,
+            "2": 55609,
+            "3": 250655,
+            "4": 231335,
+            "5": 2618372,
+            "6": 45514,
+            "7": 544795,
+            "8": 79363,
+            "9": 4070,
+            "11": 97313,
+            "12": 402,
+            "13": 35437,
+            "14": 21,
+            "15": 35308
+          }
+        },
+        {
+          "tile": "road3-2-1__TILE_7_OF_8",
+          "processed_path": "/media/cvrsg/DDD/EZSP/Extended-EZSP-workspace/TJU-DPCSS/processed/test/tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0/road3-2-1__TILE_7_OF_8.h5",
+          "tile_x_zero_based": 6,
+          "steps": 3,
+          "points": 8723612,
+          "mapping_stats": {
+            "raw_points": 8723612,
+            "cached_voxels": 1498727,
+            "raw_unique_voxels": 1498727,
+            "cached_unique_voxels": 1498727,
+            "unmatched_raw_points": 3,
+            "unmatched_unique_voxels": 1,
+            "nearest_max_sq_coord_distance": 1.0
+          },
+          "pred_train_id_hist": {
+            "0": 2459006,
+            "1": 1755250,
+            "2": 226119,
+            "3": 129847,
+            "4": 1529364,
+            "5": 21336,
+            "6": 108386,
+            "7": 2116783,
+            "8": 170161,
+            "9": 473,
+            "10": 4276,
+            "13": 307,
+            "15": 202304
+          }
+        },
+        {
+          "tile": "road3-2-1__TILE_8_OF_8",
+          "processed_path": "/media/cvrsg/DDD/EZSP/Extended-EZSP-workspace/TJU-DPCSS/processed/test/tju_dpcss_m0_v003m_pctile3_official_semantic_rgb_r20_pctile3_full16ignore0/road3-2-1__TILE_8_OF_8.h5",
+          "tile_x_zero_based": 7,
+          "steps": 3,
+          "points": 8723618,
+          "mapping_stats": {
+            "raw_points": 8723618,
+            "cached_voxels": 1003068,
+            "raw_unique_voxels": 1003068,
+            "cached_unique_voxels": 1003068,
+            "unmatched_raw_points": 3,
+            "unmatched_unique_voxels": 1,
+            "nearest_max_sq_coord_distance": 1.0
+          },
+          "pred_train_id_hist": {
+            "0": 2520039,
+            "1": 1479771,
+            "2": 241060,
+            "3": 160581,
+            "4": 972649,
+            "5": 954824,
+            "6": 346811,
+            "7": 1823751,
+            "8": 86847,
+            "13": 1331,
+            "14": 573,
+            "15": 135381
+          }
+        }
+      ],
+      "coverage_min": 1,
+      "coverage_max": 1,
+      "coverage_hist": {
+        "1": 69788910
+      },
+      "pred_train_id_hist": {
+        "0": 28101347,
+        "1": 9591683,
+        "2": 1845773,
+        "3": 1307302,
+        "4": 5958916,
+        "5": 8063147,
+        "6": 1044363,
+        "7": 9701018,
+        "8": 2365985,
+        "9": 20284,
+        "10": 14130,
+        "11": 425414,
+        "12": 4975,
+        "13": 171680,
+        "14": 2106,
+        "15": 1170787
+      },
+      "pred_tju_label_hist": {
+        "1": 28101347,
+        "2": 9591683,
+        "3": 1845773,
+        "4": 1307302,
+        "5": 5958916,
+        "6": 8063147,
+        "7": 1044363,
+        "8": 9701018,
+        "9": 2365985,
+        "10": 20284,
+        "11": 14130,
+        "12": 425414,
+        "13": 4975,
+        "14": 171680,
+        "15": 2106,
+        "16": 1170787
+      },
+      "extra_dims": [
+        "m0_pred_train_id",
+        "m0_pred_tju_label",
+        "m0_pred_red",
+        "m0_pred_green",
+        "m0_pred_blue"
+      ]
+    }
+  }
+}

@@ -1,0 +1,43 @@
+# @package _global_
+
+defaults:
+  - /model/semantic/spt-3.yaml
+  - /model/semantic/_point_cnn.yaml
+  - /experiment/semantic/default_ezsp.yaml
+  - override /datamodule: semantic/tju_dpcss_ezsp.yaml
+  - override /trainer: ddp_2gpu.yaml
+  - override /logger: csv.yaml
+
+optimized_metric: val/miou
+tags: [tju_dpcss, ezsp, rgbixyz, semantic, two_gpu]
+
+trainer:
+  max_epochs: 200
+  check_val_every_n_epoch: 10
+  precision: 16-mixed
+
+datamodule:
+  dataloader:
+    batch_size: 12
+    num_workers: 16
+    pin_memory: True
+    persistent_workers: True
+
+model:
+  train_cnn_from_scratch: False
+  freeze_cnn: False
+  optimizer:
+    lr: 0.005
+    weight_decay: 1e-4
+  _down_dim: [128, 128, 128, 128]
+  _up_dim: [128, 128, 128]
+  criterion:
+    _target_: src.loss.focal.WeightedFocalLoss
+    gamma: 2
+  net:
+    store_features: True
+    no_ffn: True
+
+logger:
+  csv:
+    name: tju_dpcss_rgbixyz_semantic_2gpu

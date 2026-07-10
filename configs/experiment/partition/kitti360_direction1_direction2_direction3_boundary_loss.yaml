@@ -1,0 +1,10 @@
+# @package _global_
+
+defaults:
+  - /experiment/partition/kitti360_direction1_direction2_street_prior.yaml
+  - override /datamodule: partition/kitti360_direction1_direction2_direction3_boundary_loss.yaml
+
+logger:
+  wandb:
+    project: ezsp_kitti360_direction1_direction2_direction3
+    name: partition_lab_hsv_se_street_prior_boundary_loss

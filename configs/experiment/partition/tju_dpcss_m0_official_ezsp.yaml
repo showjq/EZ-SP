@@ -1,0 +1,28 @@
+# @package _global_
+
+defaults:
+  - override /datamodule: partition/tju_dpcss_m0_official_ezsp.yaml
+  - override /model: partition/default_ezsp.yaml
+  - override /trainer: gpu.yaml
+  - override /logger: csv.yaml
+
+optimized_metric: val/omiou
+tags: [tju_dpcss, m0_official, ezsp, rgb, r20, pctile2, full16ignore0, partition]
+
+trainer:
+  max_epochs: 150
+  check_val_every_n_epoch: 10
+  precision: 32
+
+model:
+  partition_criterion:
+    adaptive_sampling_ratio: 0.7
+  net:
+    store_features: True
+    point_cnn_kernel_size: [7, 3, 3]
+  optimizer:
+    lr: 5e-4
+
+logger:
+  csv:
+    name: tju_dpcss_m0_official_partition

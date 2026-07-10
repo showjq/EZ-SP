@@ -1,0 +1,38 @@
+# @package _global_
+
+defaults:
+  - /model/semantic/spt-3.yaml
+  - /model/semantic/_point_cnn.yaml
+  - /experiment/semantic/default_ezsp.yaml
+  - override /datamodule: semantic/kitti360_direction1_lab_hsv_se.yaml
+  - override /trainer: gpu.yaml
+
+trainer:
+  max_epochs: 200
+
+model:
+  train_cnn_from_scratch: False
+  freeze_cnn: False
+
+  optimizer:
+    lr: 0.005
+    weight_decay: 1e-4
+
+  _down_dim: [128, 128, 128, 128]
+  _up_dim: [128, 128, 128]
+
+  criterion:
+    _target_: src.loss.focal.WeightedFocalLoss
+    gamma: 2
+
+  net:
+    no_ffn: True
+    point_channel_se: True
+    point_channel_se_reduction: 4
+    point_channel_se_min_hidden: 4
+
+logger:
+  wandb:
+    project: kitti360_direction1_ezsp
+    name: semantic_lab_hsv_se
+

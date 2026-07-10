@@ -1,0 +1,12 @@
+# @package datamodule
+
+defaults:
+  - /datamodule/semantic/tju_dpcss_m0_official.yaml
+  - /datamodule/partition/default_ezsp.yaml
+
+# Match the official KITTI-360 EZ-SP partition input.
+partition_hf:
+  - rgb
+
+contour_prior_min_size: [5]
+contour_prior_street_prior: False

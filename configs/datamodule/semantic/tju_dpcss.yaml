@@ -1,0 +1,181 @@
+# @package datamodule
+defaults:
+  - /datamodule/semantic/default.yaml
+
+_target_: src.datamodules.tju_dpcss.TJUDPCSSDataModule
+
+# PROJECT_ROOT is code/superpoint_transformer; TJU-DPCSS is copied at the
+# workspace root beside code/.
+data_dir: ${paths.root_dir}/../..
+
+dataloader:
+  batch_size: 4
+  num_workers: 4
+  pin_memory: True
+  persistent_workers: True
+
+# Dataset metadata.
+num_classes: 17
+stuff_classes: [0, 1, 2, 4, 5, 6, 9, 15, 16]
+trainval: False
+val_on_test: False
+pc_tiling: 5
+xy_tiling: null
+
+class_names:
+  - background
+  - road
+  - sidewalk
+  - road_marking
+  - curb
+  - fence
+  - building
+  - pole
+  - tree
+  - non_map_object
+  - manhole
+  - electric_box
+  - seat
+  - traffic_cone
+  - bollard
+  - power_line
+  - road_divider
+
+# Evaluation standard from TJU-DPCSS_EZ-SP数据集划分与Tile预处理方案(1).md.
+metric_config:
+  num_classes: 17
+  ignore_index: 17
+  class_names:
+    - background
+    - road
+    - sidewalk
+    - road_marking
+    - curb
+    - fence
+    - building
+    - pole
+    - tree
+    - non_map_object
+    - manhole
+    - electric_box
+    - seat
+    - traffic_cone
+    - bollard
+    - power_line
+    - road_divider
+  tail_class_ids: [10, 11, 12, 13, 14]
+  critical_class_ids: [3, 4, 7, 10, 11, 12, 13, 14, 16]
+  coarse_mapping:
+    0: 0
+    1: 1
+    2: 2
+    3: 3
+    4: 4
+    5: 5
+    6: 6
+    7: 7
+    8: 8
+    9: 9
+    10: 10
+    11: 10
+    12: 10
+    13: 10
+    14: 10
+    15: 10
+    16: 10
+  small_object_threshold: 1000
+  boundary_delta: 0.20
+  bf_tolerance: 0.20
+  distance_unit: meter
+  average_policy: present_class
+  tail_average_policy: present_class
+
+# RGB + Intensity + XYZ = 7-D point input for the EZ-SP CNN.
+partition_hf:
+  - rgb
+  - intensity
+  - pos
+
+point_hf:
+  - rgb
+  - intensity
+  - pos
+
+segment_base_hf: []
+segment_mean_hf: []
+segment_std_hf: []
+
+edge_hf:
+  - mean_off
+  - std_off
+  - mean_dist
+  - angle_source
+  - angle_target
+  - centroid_dir
+  - centroid_dist
+  - normal_angle
+  - log_length
+  - log_surface
+  - log_volume
+  - log_size
+
+v_edge_hf: []
+
+# Preprocessing and graph construction.
+voxel: 0.1
+knn: 50
+knn_r: 10
+knn_step: -1
+knn_min_search: 25
+ground_model: ransac
+ground_threshold: 5
+ground_xy_grid: 2
+ground_scale: 20
+pcp_regularization: [0.1, 0.2, 0.6]
+pcp_spatial_weight: [1, 1e-1, 1e-2]
+pcp_cutoff: [10, 30, 100]
+pcp_edge_reduce: mean
+pcp_k_adjacency: 10
+pcp_w_adjacency: 1
+pcp_iterations: 15
+graph_k_min: 1
+graph_k_max: 30
+graph_gap: [3, 10, 30]
+graph_se_ratio: 0.3
+graph_se_min: 20
+graph_cycles: 3
+graph_margin: 0.5
+graph_chunk: [1e6, 1e5, 1e5]
+
+# Batch construction.
+sample_segment_ratio: 0.2
+sample_segment_by_size: True
+sample_segment_by_class: False
+sample_point_min: 32
+sample_point_max: 128
+sample_graph_r: 50
+sample_graph_k: 4
+sample_graph_max_nodes: 10000
+sample_graph_disjoint: True
+sample_graph_cylindrical: True
+sample_edge_n_min: -1
+sample_edge_n_max: -1
+
+# Augmentations.
+pos_jitter: 0.05
+tilt_n_rotate_phi: 0
+tilt_n_rotate_theta: 180
+anisotropic_scaling: 0.2
+rgb_jitter: 0
+rgb_autocontrast: 0.5
+rgb_drop: 0.3
+node_feat_jitter: 0
+h_edge_feat_jitter: 0
+v_edge_feat_jitter: 0
+node_feat_drop: 0
+h_edge_feat_drop: 0
+v_edge_feat_drop: 0
+node_row_drop: 0
+h_edge_row_drop: 0
+v_edge_row_drop: 0
+drop_to_mean: False

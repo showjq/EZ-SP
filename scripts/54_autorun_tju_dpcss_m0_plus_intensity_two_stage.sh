@@ -8,19 +8,19 @@ BLOCKER_PID="${BLOCKER_PID:-}"
 WAIT_SECONDS="${WAIT_SECONDS:-300}"
 STAGE_A_MIN_MIOU="${STAGE_A_MIN_MIOU:-21.09202003479004}"
 RUN_ID="${RUN_ID:-$(date +%Y-%m-%d_%H-%M-%S)}"
-LOG_ROOT="${LOG_ROOT:-$PROJECT/logs/m1_early_intensity_autorun/$RUN_ID}"
+LOG_ROOT="${LOG_ROOT:-$PROJECT/logs/m0_plus_intensity_autorun/$RUN_ID}"
 STATUS_FILE="$LOG_ROOT/status.txt"
 TIMELINE_FILE="$LOG_ROOT/timeline.tsv"
 
-STAGE_A_RUNNER="$PROJECT/scripts/49_run_tju_dpcss_m1_early_intensity_ezsp.sh"
-STAGE_B_RUNNER="$PROJECT/scripts/50_run_tju_dpcss_m1_early_intensity_v003m_pctile3_ezsp.sh"
-STAGE_A_EXPORT="$PROJECT/scripts/51_run_export_tju_dpcss_m1_early_intensity_v010_las.sh"
-STAGE_B_EXPORT="$PROJECT/scripts/52_run_export_tju_dpcss_m1_early_intensity_v003m_pctile3_las.sh"
+STAGE_A_RUNNER="$PROJECT/scripts/49_run_tju_dpcss_m0_plus_intensity_ezsp.sh"
+STAGE_B_RUNNER="$PROJECT/scripts/50_run_tju_dpcss_m0_plus_intensity_v003m_pctile3_ezsp.sh"
+STAGE_A_EXPORT="$PROJECT/scripts/51_run_export_tju_dpcss_m0_plus_intensity_v010_las.sh"
+STAGE_B_EXPORT="$PROJECT/scripts/52_run_export_tju_dpcss_m0_plus_intensity_v003m_pctile3_las.sh"
 
-STAGE_A_PARTITION_CKPT="$PROJECT/ckpt/tju_dpcss_m1_early_intensity_v010_pctile2_partition.ckpt"
-STAGE_A_SEMANTIC_CKPT="$PROJECT/ckpt/tju_dpcss_m1_early_intensity_v010_pctile2_semantic.ckpt"
-STAGE_B_PARTITION_CKPT="$PROJECT/ckpt/tju_dpcss_m1_early_intensity_v003m_pctile3_partition.ckpt"
-STAGE_B_SEMANTIC_CKPT="$PROJECT/ckpt/tju_dpcss_m1_early_intensity_v003m_pctile3_semantic.ckpt"
+STAGE_A_PARTITION_CKPT="$PROJECT/ckpt/tju_dpcss_m0_plus_intensity_v010_pctile2_partition.ckpt"
+STAGE_A_SEMANTIC_CKPT="$PROJECT/ckpt/tju_dpcss_m0_plus_intensity_v010_pctile2_semantic.ckpt"
+STAGE_B_PARTITION_CKPT="$PROJECT/ckpt/tju_dpcss_m0_plus_intensity_v003m_pctile3_partition.ckpt"
+STAGE_B_SEMANTIC_CKPT="$PROJECT/ckpt/tju_dpcss_m0_plus_intensity_v003m_pctile3_semantic.ckpt"
 
 mkdir -p "$LOG_ROOT" "$PROJECT/ckpt"
 cd "$PROJECT"
@@ -132,7 +132,7 @@ require_fresh_outputs() {
     "$STAGE_B_PARTITION_CKPT" \
     "$STAGE_B_SEMANTIC_CKPT"; do
     if [[ -e "$path" ]]; then
-      echo "M1 fixed checkpoint already exists; refusing ambiguous rerun: $path" >&2
+      echo "M0+intensity fixed checkpoint already exists; refusing ambiguous rerun: $path" >&2
       return 1
     fi
   done
@@ -154,7 +154,7 @@ run_stage() {
 
   run_logged "${stage}_partition_smoke" \
     env PYTHON="$PYTHON_BIN" bash "$runner" partition_smoke \
-      trainer.limit_train_batches=1 trainer.limit_val_batches=1 test=False
+      +trainer.limit_train_batches=1 +trainer.limit_val_batches=1 test=False
 
   run_logged "${stage}_partition_train" \
     env PYTHON="$PYTHON_BIN" bash "$runner" partition_train
@@ -168,7 +168,7 @@ run_stage() {
 
   run_logged "${stage}_semantic_smoke" \
     env PYTHON="$PYTHON_BIN" bash "$runner" semantic_smoke \
-      trainer.limit_train_batches=1 trainer.limit_val_batches=1 test=False
+      +trainer.limit_train_batches=1 +trainer.limit_val_batches=1 test=False
   run_logged "${stage}_cache_counts_after_semantic" \
     env PYTHON="$PYTHON_BIN" bash "$runner" cache_counts
 

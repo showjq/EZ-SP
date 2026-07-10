@@ -14,11 +14,11 @@ cd "$PROJECT"
 export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
 
 "${PYTHON:-python}" scripts/46_export_tju_dpcss_m0_v003m_pctile3_best_test_las.py \
-  --experiment semantic/tju_dpcss_m1_early_intensity_ezsp \
-  --semantic-ckpt ckpt/tju_dpcss_m1_early_intensity_v010_pctile2_semantic.ckpt \
-  --partition-ckpt ckpt/tju_dpcss_m1_early_intensity_v010_pctile2_partition.ckpt \
-  --output-dir outputs/m1_early_intensity_v010_pctile2_best_full_scene_las \
-  --prediction-namespace m1 \
-  --output-suffix m1_best_pred \
+  --experiment semantic/tju_dpcss_m0_plus_intensity_ezsp \
+  --semantic-ckpt ckpt/tju_dpcss_m0_plus_intensity_v010_pctile2_semantic.ckpt \
+  --partition-ckpt ckpt/tju_dpcss_m0_plus_intensity_v010_pctile2_partition.ckpt \
+  --output-dir outputs/m0_plus_intensity_v010_pctile2_best_full_scene_las \
+  --prediction-namespace m0_plus_intensity \
+  --output-suffix m0_plus_intensity_best_pred \
   --overwrite \
-  -o datamodule.custom_hash=tju_dpcss_m1_early_intensity_v010_semantic_rgbi_r20_pctile2_full16ignore0
+  -o datamodule.custom_hash=tju_dpcss_m0_plus_intensity_v010_semantic_rgbi_r20_pctile2_full16ignore0

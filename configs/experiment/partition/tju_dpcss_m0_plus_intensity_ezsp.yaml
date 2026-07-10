@@ -1,13 +1,13 @@
 # @package _global_
 
 defaults:
-  - override /datamodule: partition/tju_dpcss_m1_early_intensity_ezsp.yaml
+  - override /datamodule: partition/tju_dpcss_m0_plus_intensity_ezsp.yaml
   - override /model: partition/default_ezsp.yaml
   - override /trainer: gpu.yaml
   - override /logger: csv.yaml
 
 optimized_metric: val/omiou
-tags: [tju_dpcss, m1_early_intensity, ezsp, rgbi, r20, pctile2, full16ignore0, partition]
+tags: [tju_dpcss, m0_plus_intensity, ezsp, rgbi, r20, pctile2, full16ignore0, partition]
 
 trainer:
   max_epochs: 150
@@ -25,4 +25,4 @@ model:
 
 logger:
   csv:
-    name: tju_dpcss_m1_early_intensity_v010_pctile2_partition
+    name: tju_dpcss_m0_plus_intensity_v010_pctile2_partition

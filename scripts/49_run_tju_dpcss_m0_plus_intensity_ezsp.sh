@@ -13,27 +13,27 @@ DATA_ROOT="${DATA_ROOT:-$WORKSPACE/TJU-DPCSS}"
 RAW_SOURCE="${RAW_SOURCE:-/media/cvrsg/DDD/EZSP/TJU-DPCSS v2}"
 PYTHON_BIN="${PYTHON:-python}"
 
-# M1 reuses the M0 partition H5 because those files already contain intensity.
+# M0+intensity reuses the M0 partition H5 because those files already contain intensity.
 PARTITION_HASH="${PARTITION_HASH:-tju_dpcss_m0_official_rgb_r20_pctile2_full16ignore0}"
-SEMANTIC_HASH="${SEMANTIC_HASH:-tju_dpcss_m1_early_intensity_v010_semantic_rgbi_r20_pctile2_full16ignore0}"
-PARTITION_CKPT="${M1_PARTITION_CKPT:-$PROJECT/ckpt/tju_dpcss_m1_early_intensity_v010_pctile2_partition.ckpt}"
-RUN_NAME="${RUN_NAME:-tju_dpcss_m1_early_intensity_v010_pctile2}"
+SEMANTIC_HASH="${SEMANTIC_HASH:-tju_dpcss_m0_plus_intensity_v010_semantic_rgbi_r20_pctile2_full16ignore0}"
+PARTITION_CKPT="${M0_PLUS_INTENSITY_PARTITION_CKPT:-$PROJECT/ckpt/tju_dpcss_m0_plus_intensity_v010_pctile2_partition.ckpt}"
+RUN_NAME="${RUN_NAME:-tju_dpcss_m0_plus_intensity_v010_pctile2}"
 
 cd "$PROJECT"
 
 usage() {
   cat <<'EOF'
 Usage:
-  bash scripts/49_run_tju_dpcss_m1_early_intensity_ezsp.sh <command> [hydra overrides...]
+  bash scripts/49_run_tju_dpcss_m0_plus_intensity_ezsp.sh <command> [hydra overrides...]
 
 Commands:
-  path_check       Check paths, LAS files, GPU, and M1 static configuration.
+  path_check       Check paths, LAS files, GPU, and M0+intensity static configuration.
   prepare_raw      Copy raw TJU LAS files into TJU-DPCSS/Instance_label_hier.
   cache_counts     Count reused partition and newly generated semantic H5 files.
-  partition_smoke  Run a 1-epoch M1 partition smoke test.
-  partition_train  Train the M1 partition encoder from scratch.
-  semantic_smoke   Run a 1-epoch M1 semantic smoke test using M1 partition best.
-  semantic_train   Train M1 semantic SPT using M1 partition best.
+  partition_smoke  Run a 1-epoch M0+intensity partition smoke test.
+  partition_train  Train the M0+intensity partition encoder from scratch.
+  semantic_smoke   Run a 1-epoch M0+intensity semantic smoke test using M0+intensity partition best.
+  semantic_train   Train M0+intensity semantic SPT using M0+intensity partition best.
 EOF
 }
 
@@ -55,7 +55,7 @@ case "$command" in
     echo "PARTITION_CKPT=$PARTITION_CKPT"
     test -d "$PROJECT"
     test -d "$RAW_SOURCE"
-    "$PYTHON_BIN" scripts/53_verify_tju_dpcss_m1_early_intensity_static.py
+    "$PYTHON_BIN" scripts/53_verify_tju_dpcss_m0_plus_intensity_static.py
     echo "raw LAS: $(find "$RAW_SOURCE" -maxdepth 1 -name '*-label-hier.las' | wc -l)"
     if [[ -d "$DATA_ROOT/Instance_label_hier" ]]; then
       echo "training LAS: $(find "$DATA_ROOT/Instance_label_hier" -maxdepth 1 -name '*-label-hier.las' | wc -l)"
@@ -88,7 +88,7 @@ case "$command" in
 
   partition_smoke)
     "$PYTHON_BIN" src/train.py \
-      experiment=partition/tju_dpcss_m1_early_intensity_ezsp \
+      experiment=partition/tju_dpcss_m0_plus_intensity_ezsp \
       trainer.devices=1 \
       trainer.max_epochs=1 \
       trainer.check_val_every_n_epoch=1 \
@@ -100,7 +100,7 @@ case "$command" in
 
   partition_train)
     "$PYTHON_BIN" src/train.py \
-      experiment=partition/tju_dpcss_m1_early_intensity_ezsp \
+      experiment=partition/tju_dpcss_m0_plus_intensity_ezsp \
       trainer.devices=1 \
       logger.csv.name="${RUN_NAME}_partition" \
       extras.print_config=False \
@@ -110,11 +110,11 @@ case "$command" in
 
   semantic_smoke)
     if [[ ! -f "$PARTITION_CKPT" ]]; then
-      echo "Missing M1 partition checkpoint: $PARTITION_CKPT" >&2
+      echo "Missing M0+intensity partition checkpoint: $PARTITION_CKPT" >&2
       exit 1
     fi
     "$PYTHON_BIN" src/train.py \
-      experiment=semantic/tju_dpcss_m1_early_intensity_ezsp \
+      experiment=semantic/tju_dpcss_m0_plus_intensity_ezsp \
       datamodule.pretrained_cnn_ckpt_path="$PARTITION_CKPT" \
       trainer.devices=1 \
       trainer.max_epochs=1 \
@@ -127,11 +127,11 @@ case "$command" in
 
   semantic_train)
     if [[ ! -f "$PARTITION_CKPT" ]]; then
-      echo "Missing M1 partition checkpoint: $PARTITION_CKPT" >&2
+      echo "Missing M0+intensity partition checkpoint: $PARTITION_CKPT" >&2
       exit 1
     fi
     "$PYTHON_BIN" src/train.py \
-      experiment=semantic/tju_dpcss_m1_early_intensity_ezsp \
+      experiment=semantic/tju_dpcss_m0_plus_intensity_ezsp \
       datamodule.pretrained_cnn_ckpt_path="$PARTITION_CKPT" \
       trainer.devices=1 \
       logger.csv.name="${RUN_NAME}_semantic" \

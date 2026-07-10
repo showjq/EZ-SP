@@ -1,8 +1,8 @@
-# TJU-DPCSS M1 早期 Intensity 融合完整训练与推理方案
+# TJU-DPCSS M0+intensity 早期 Intensity 融合完整训练与推理方案
 
 ## 1. 实验目的
 
-本实验记为 `M1-EarlyIntensity`。目标是在 TJU-DPCSS 的官方 EZ-SP 对齐基线 M0 上，仅增加一个受控变量：将激光反射强度 `intensity` 与 RGB 一起输入 partition 和 semantic 共享的 PointStage 稀疏点编码器，检验 intensity 对超点划分和语义分割的贡献。
+本实验记为 `M0+intensity`。目标是在 TJU-DPCSS 的官方 EZ-SP 对齐基线 M0 上，仅增加一个受控变量：将激光反射强度 `intensity` 与 RGB 一起输入 partition 和 semantic 共享的 PointStage 稀疏点编码器，检验 intensity 对超点划分和语义分割的贡献。
 
 实验采用两阶段分辨率：
 
@@ -22,7 +22,7 @@ partition_hf:
   - rgb
 ```
 
-M1：
+M0+intensity：
 
 ```yaml
 partition_hf:
@@ -76,7 +76,7 @@ Split-A：
 
 ### 4.1 可以复用
 
-M0 partition H5 已包含 `pos`、`rgb`、`intensity`、标签和映射字段，因此 M1 partition 阶段直接复用：
+M0 partition H5 已包含 `pos`、`rgb`、`intensity`、标签和映射字段，因此 M0+intensity partition 阶段直接复用：
 
 | 阶段 | partition hash | 预期 train/val/test |
 | --- | --- | --- |
@@ -87,11 +87,11 @@ M0 partition H5 已包含 `pos`、`rgb`、`intensity`、标签和映射字段，
 
 ### 4.2 不可复用
 
-- M0 partition checkpoint 的首层输入为 3 通道，不能加载到 M1 4 通道模型。
-- M0 semantic H5 的层级结构由 RGB-only partition CNN 生成，不能用于真实 M1。
+- M0 partition checkpoint 的首层输入为 3 通道，不能加载到 M0+intensity 4 通道模型。
+- M0 semantic H5 的层级结构由 RGB-only partition CNN 生成，不能用于真实 M0+intensity。
 - M0 semantic checkpoint 同时存在首层维度和层级分布不匹配，不能复用。
 
-M1 必须从头训练新 partition，使用新 partition best 生成新 semantic H5，再训练新 semantic 模型。
+M0+intensity 必须从头训练新 partition，使用新 partition best 生成新 semantic H5，再训练新 semantic 模型。
 
 ## 5. 服务器环境
 
@@ -122,16 +122,16 @@ conda activate spt
 
 | 文件 | 作用 |
 | --- | --- |
-| `configs/datamodule/partition/tju_dpcss_m1_early_intensity_ezsp.yaml` | partition 输入由 RGB 改为 RGBI |
-| `configs/datamodule/semantic/tju_dpcss_m1_early_intensity_ezsp.yaml` | 新 partition ckpt、新 semantic hash、保留 elevation+RGB 后拼接 |
-| `configs/experiment/partition/tju_dpcss_m1_early_intensity_ezsp.yaml` | M1 partition 训练设置 |
-| `configs/experiment/semantic/tju_dpcss_m1_early_intensity_ezsp.yaml` | M1 semantic 训练设置 |
-| `scripts/49_run_tju_dpcss_m1_early_intensity_ezsp.sh` | Stage A 运行器 |
-| `scripts/50_run_tju_dpcss_m1_early_intensity_v003m_pctile3_ezsp.sh` | Stage B 包装器 |
-| `scripts/51_run_export_tju_dpcss_m1_early_intensity_v010_las.sh` | Stage A 全量 LAS 导出 |
-| `scripts/52_run_export_tju_dpcss_m1_early_intensity_v003m_pctile3_las.sh` | Stage B 全量 LAS 导出 |
-| `scripts/53_verify_tju_dpcss_m1_early_intensity_static.py` | 快速静态校验 |
-| `scripts/54_autorun_tju_dpcss_m1_two_stage.sh` | 等待 GPU 后自动执行两阶段、固定 best 并实施 Stage A 门控 |
+| `configs/datamodule/partition/tju_dpcss_m0_plus_intensity_ezsp.yaml` | partition 输入由 RGB 改为 RGBI |
+| `configs/datamodule/semantic/tju_dpcss_m0_plus_intensity_ezsp.yaml` | 新 partition ckpt、新 semantic hash、保留 elevation+RGB 后拼接 |
+| `configs/experiment/partition/tju_dpcss_m0_plus_intensity_ezsp.yaml` | M0+intensity partition 训练设置 |
+| `configs/experiment/semantic/tju_dpcss_m0_plus_intensity_ezsp.yaml` | M0+intensity semantic 训练设置 |
+| `scripts/49_run_tju_dpcss_m0_plus_intensity_ezsp.sh` | Stage A 运行器 |
+| `scripts/50_run_tju_dpcss_m0_plus_intensity_v003m_pctile3_ezsp.sh` | Stage B 包装器 |
+| `scripts/51_run_export_tju_dpcss_m0_plus_intensity_v010_las.sh` | Stage A 全量 LAS 导出 |
+| `scripts/52_run_export_tju_dpcss_m0_plus_intensity_v003m_pctile3_las.sh` | Stage B 全量 LAS 导出 |
+| `scripts/53_verify_tju_dpcss_m0_plus_intensity_static.py` | 快速静态校验 |
+| `scripts/54_autorun_tju_dpcss_m0_plus_intensity_two_stage.sh` | 等待 GPU 后自动执行两阶段、固定 best 并实施 Stage A 门控 |
 
 ## 7. 启动前检查
 
@@ -139,59 +139,59 @@ conda activate spt
 cd /media/cvrsg/DDD/EZSP/Extended-EZSP-workspace/code/superpoint_transformer
 
 /home/cvrsg/anaconda3/envs/spt/bin/python \
-  scripts/53_verify_tju_dpcss_m1_early_intensity_static.py
+  scripts/53_verify_tju_dpcss_m0_plus_intensity_static.py
 
 /home/cvrsg/anaconda3/envs/spt/bin/python \
   -m pytest tests/test_tju_dpcss.py -q
 
-bash -n scripts/49_run_tju_dpcss_m1_early_intensity_ezsp.sh
-bash -n scripts/50_run_tju_dpcss_m1_early_intensity_v003m_pctile3_ezsp.sh
-bash -n scripts/51_run_export_tju_dpcss_m1_early_intensity_v010_las.sh
-bash -n scripts/52_run_export_tju_dpcss_m1_early_intensity_v003m_pctile3_las.sh
+bash -n scripts/49_run_tju_dpcss_m0_plus_intensity_ezsp.sh
+bash -n scripts/50_run_tju_dpcss_m0_plus_intensity_v003m_pctile3_ezsp.sh
+bash -n scripts/51_run_export_tju_dpcss_m0_plus_intensity_v010_las.sh
+bash -n scripts/52_run_export_tju_dpcss_m0_plus_intensity_v003m_pctile3_las.sh
 ```
 
 检查 Stage A 路径和缓存：
 
 ```bash
-bash scripts/49_run_tju_dpcss_m1_early_intensity_ezsp.sh path_check
-bash scripts/49_run_tju_dpcss_m1_early_intensity_ezsp.sh cache_counts
+bash scripts/49_run_tju_dpcss_m0_plus_intensity_ezsp.sh path_check
+bash scripts/49_run_tju_dpcss_m0_plus_intensity_ezsp.sh cache_counts
 ```
 
 启动前必须确认：
 
 - 原始/训练 LAS 均为 13 个。
 - Stage A partition cache 为 36/8/8。
-- Stage A semantic cache 在首次运行前应为 0/0/0，或来自同一 M1 partition checkpoint 的可追溯缓存。
+- Stage A semantic cache 在首次运行前应为 0/0/0，或来自同一 M0+intensity partition checkpoint 的可追溯缓存。
 - Hydra 测试解析得到 `partition_hf=[rgb,intensity]`、`num_hf_partition=4`、`point_cnn[0]=4`。
 
 若 GPU 正被其他任务占用，可后台排队执行全流程：
 
 ```bash
-mkdir -p logs/m1_early_intensity_autorun
+mkdir -p logs/m0_plus_intensity_autorun
 
 nohup env \
   BLOCKER_PID=<current_gpu_pid> \
   WAIT_SECONDS=300 \
   PYTHON=/home/cvrsg/anaconda3/envs/spt/bin/python \
-  bash scripts/54_autorun_tju_dpcss_m1_two_stage.sh \
-  > logs/m1_early_intensity_autorun/launcher.log 2>&1 < /dev/null &
+  bash scripts/54_autorun_tju_dpcss_m0_plus_intensity_two_stage.sh \
+  > logs/m0_plus_intensity_autorun/launcher.log 2>&1 < /dev/null &
 ```
 
 查看状态：
 
 ```bash
-cat logs/m1_early_intensity_autorun/*/status.txt
-tail -f logs/m1_early_intensity_autorun/launcher.log
+cat logs/m0_plus_intensity_autorun/*/status.txt
+tail -f logs/m0_plus_intensity_autorun/launcher.log
 ```
 
-autorun 不会覆盖已存在的 M1 固定 checkpoint；发现同名文件会直接停止。Stage A 完成后，它从 semantic `metrics.csv` 读取 `test/miou`，只有达到 `21.09202003479004` 才执行 Stage B。
+autorun 不会覆盖已存在的 M0+intensity 固定 checkpoint；发现同名文件会直接停止。Stage A 完成后，它从 semantic `metrics.csv` 读取 `test/miou`，只有达到 `21.09202003479004` 才执行 Stage B。
 
 ## 8. Stage A：0.1 m / pc_tiling=2
 
 ### 8.1 partition smoke
 
 ```bash
-bash scripts/49_run_tju_dpcss_m1_early_intensity_ezsp.sh partition_smoke \
+bash scripts/49_run_tju_dpcss_m0_plus_intensity_ezsp.sh partition_smoke \
   trainer.limit_train_batches=1 \
   trainer.limit_val_batches=1 \
   test=False
@@ -202,7 +202,7 @@ bash scripts/49_run_tju_dpcss_m1_early_intensity_ezsp.sh partition_smoke \
 ### 8.2 partition 正式训练
 
 ```bash
-bash scripts/49_run_tju_dpcss_m1_early_intensity_ezsp.sh partition_train
+bash scripts/49_run_tju_dpcss_m0_plus_intensity_ezsp.sh partition_train
 ```
 
 训练结束后，以程序输出的 `Best ckpt path` 为准。固定 checkpoint：
@@ -210,9 +210,9 @@ bash scripts/49_run_tju_dpcss_m1_early_intensity_ezsp.sh partition_train
 ```bash
 mkdir -p ckpt
 cp logs/train/runs/<partition_run_id>/checkpoints/<best_epoch>.ckpt \
-  ckpt/tju_dpcss_m1_early_intensity_v010_pctile2_partition.ckpt
+  ckpt/tju_dpcss_m0_plus_intensity_v010_pctile2_partition.ckpt
 
-sha256sum ckpt/tju_dpcss_m1_early_intensity_v010_pctile2_partition.ckpt
+sha256sum ckpt/tju_dpcss_m0_plus_intensity_v010_pctile2_partition.ckpt
 ```
 
 必须记录：run ID、best epoch、`val/omiou`、test partition 指标、源 checkpoint、固定路径、SHA256。
@@ -220,22 +220,22 @@ sha256sum ckpt/tju_dpcss_m1_early_intensity_v010_pctile2_partition.ckpt
 ### 8.3 semantic smoke 与 semantic H5 生成
 
 ```bash
-bash scripts/49_run_tju_dpcss_m1_early_intensity_ezsp.sh semantic_smoke \
+bash scripts/49_run_tju_dpcss_m0_plus_intensity_ezsp.sh semantic_smoke \
   trainer.limit_train_batches=1 \
   trainer.limit_val_batches=1 \
   test=False
 ```
 
-semantic 预处理会加载固定的 M1 partition checkpoint，并生成：
+semantic 预处理会加载固定的 M0+intensity partition checkpoint，并生成：
 
 ```text
-tju_dpcss_m1_early_intensity_v010_semantic_rgbi_r20_pctile2_full16ignore0
+tju_dpcss_m0_plus_intensity_v010_semantic_rgbi_r20_pctile2_full16ignore0
 ```
 
 检查：
 
 ```bash
-bash scripts/49_run_tju_dpcss_m1_early_intensity_ezsp.sh cache_counts
+bash scripts/49_run_tju_dpcss_m0_plus_intensity_ezsp.sh cache_counts
 ```
 
 新 semantic H5 必须达到 36/8/8。若 cache 在失败的 smoke 中只生成了一部分，必须先核对配置和 checkpoint 来源；禁止在未确认来源时删除或继续混用。
@@ -243,16 +243,16 @@ bash scripts/49_run_tju_dpcss_m1_early_intensity_ezsp.sh cache_counts
 ### 8.4 semantic 正式训练
 
 ```bash
-bash scripts/49_run_tju_dpcss_m1_early_intensity_ezsp.sh semantic_train
+bash scripts/49_run_tju_dpcss_m0_plus_intensity_ezsp.sh semantic_train
 ```
 
 固定 semantic best：
 
 ```bash
 cp logs/train/runs/<semantic_run_id>/checkpoints/<best_epoch>.ckpt \
-  ckpt/tju_dpcss_m1_early_intensity_v010_pctile2_semantic.ckpt
+  ckpt/tju_dpcss_m0_plus_intensity_v010_pctile2_semantic.ckpt
 
-sha256sum ckpt/tju_dpcss_m1_early_intensity_v010_pctile2_semantic.ckpt
+sha256sum ckpt/tju_dpcss_m0_plus_intensity_v010_pctile2_semantic.ckpt
 ```
 
 必须记录 test mIoU、OA、mAcc、loss、16 类 IoU、tail/critical/boundary 指标及 checkpoint SHA256。
@@ -260,23 +260,23 @@ sha256sum ckpt/tju_dpcss_m1_early_intensity_v010_pctile2_semantic.ckpt
 ### 8.5 Stage A 全量 LAS 推理
 
 ```bash
-bash scripts/51_run_export_tju_dpcss_m1_early_intensity_v010_las.sh
+bash scripts/51_run_export_tju_dpcss_m0_plus_intensity_v010_las.sh
 ```
 
 输出：
 
 ```text
-outputs/m1_early_intensity_v010_pctile2_best_full_scene_las/
-  road1-2_m1_best_pred.las
-  road3-2-1_m1_best_pred.las
+outputs/m0_plus_intensity_v010_pctile2_best_full_scene_las/
+  road1-2_m0_plus_intensity_best_pred.las
+  road3-2-1_m0_plus_intensity_best_pred.las
   summary.json
 ```
 
 LAS 新增字段：
 
-- `m1_pred_train_id`：训练 ID 0..15。
-- `m1_pred_tju_label`：原始 TJU 标签 1..16。
-- `m1_pred_red`、`m1_pred_green`、`m1_pred_blue`：预测颜色。
+- `m0_plus_intensity_pred_train_id`：训练 ID 0..15。
+- `m0_plus_intensity_pred_tju_label`：原始 TJU 标签 1..16。
+- `m0_plus_intensity_pred_red`、`m0_plus_intensity_pred_green`、`m0_plus_intensity_pred_blue`：预测颜色。
 
 两个场景的 `coverage_min` 和 `coverage_max` 都必须为 1，missing、duplicated、unfilled 都必须为 0。
 
@@ -284,13 +284,13 @@ LAS 新增字段：
 
 Stage A 必须同时满足：
 
-1. 两个 M1 Hydra 配置测试通过，首层为 4 通道。
+1. 两个 M0+intensity Hydra 配置测试通过，首层为 4 通道。
 2. partition cache 仍为 36/8/8，未改写 M0 文件。
 3. 新 semantic cache 为 36/8/8。
 4. partition 与 semantic 正式训练无 NaN、shape mismatch、OOM、missing-key。
 5. 生成完整 test 指标和 per-class IoU。
 6. 两个测试场景全量 LAS 覆盖严格为 1。
-7. M1 0.1 semantic test mIoU 相比 M0 0.1 的 24.0920 不得下降超过 3.0 个百分点。
+7. M0+intensity 0.1 semantic test mIoU 相比 M0 0.1 的 24.0920 不得下降超过 3.0 个百分点。
 
 若 mIoU 小于 21.0920，停止 Stage B，依次检查：H5 intensity 非零性、特征顺序、归一化、partition hash、semantic hash、checkpoint 首层维度、seed 与 M0 一致性。
 
@@ -299,52 +299,52 @@ Stage A 必须同时满足：
 Stage B 仅在 Stage A 通过后执行。命令与 Stage A 一一对应：
 
 ```bash
-bash scripts/50_run_tju_dpcss_m1_early_intensity_v003m_pctile3_ezsp.sh path_check
-bash scripts/50_run_tju_dpcss_m1_early_intensity_v003m_pctile3_ezsp.sh cache_counts
+bash scripts/50_run_tju_dpcss_m0_plus_intensity_v003m_pctile3_ezsp.sh path_check
+bash scripts/50_run_tju_dpcss_m0_plus_intensity_v003m_pctile3_ezsp.sh cache_counts
 
-bash scripts/50_run_tju_dpcss_m1_early_intensity_v003m_pctile3_ezsp.sh partition_smoke \
+bash scripts/50_run_tju_dpcss_m0_plus_intensity_v003m_pctile3_ezsp.sh partition_smoke \
   trainer.limit_train_batches=1 trainer.limit_val_batches=1 test=False
 
-bash scripts/50_run_tju_dpcss_m1_early_intensity_v003m_pctile3_ezsp.sh partition_train
+bash scripts/50_run_tju_dpcss_m0_plus_intensity_v003m_pctile3_ezsp.sh partition_train
 ```
 
 固定 partition best：
 
 ```bash
 cp logs/train/runs/<partition_run_id>/checkpoints/<best_epoch>.ckpt \
-  ckpt/tju_dpcss_m1_early_intensity_v003m_pctile3_partition.ckpt
-sha256sum ckpt/tju_dpcss_m1_early_intensity_v003m_pctile3_partition.ckpt
+  ckpt/tju_dpcss_m0_plus_intensity_v003m_pctile3_partition.ckpt
+sha256sum ckpt/tju_dpcss_m0_plus_intensity_v003m_pctile3_partition.ckpt
 ```
 
 继续 semantic：
 
 ```bash
-bash scripts/50_run_tju_dpcss_m1_early_intensity_v003m_pctile3_ezsp.sh semantic_smoke \
+bash scripts/50_run_tju_dpcss_m0_plus_intensity_v003m_pctile3_ezsp.sh semantic_smoke \
   trainer.limit_train_batches=1 trainer.limit_val_batches=1 test=False
 
-bash scripts/50_run_tju_dpcss_m1_early_intensity_v003m_pctile3_ezsp.sh cache_counts
+bash scripts/50_run_tju_dpcss_m0_plus_intensity_v003m_pctile3_ezsp.sh cache_counts
 
-bash scripts/50_run_tju_dpcss_m1_early_intensity_v003m_pctile3_ezsp.sh semantic_train
+bash scripts/50_run_tju_dpcss_m0_plus_intensity_v003m_pctile3_ezsp.sh semantic_train
 ```
 
 Stage B partition 与 semantic cache 必须分别为 72/16/16。固定 semantic best：
 
 ```bash
 cp logs/train/runs/<semantic_run_id>/checkpoints/<best_epoch>.ckpt \
-  ckpt/tju_dpcss_m1_early_intensity_v003m_pctile3_semantic.ckpt
-sha256sum ckpt/tju_dpcss_m1_early_intensity_v003m_pctile3_semantic.ckpt
+  ckpt/tju_dpcss_m0_plus_intensity_v003m_pctile3_semantic.ckpt
+sha256sum ckpt/tju_dpcss_m0_plus_intensity_v003m_pctile3_semantic.ckpt
 ```
 
 全量导出：
 
 ```bash
-bash scripts/52_run_export_tju_dpcss_m1_early_intensity_v003m_pctile3_las.sh
+bash scripts/52_run_export_tju_dpcss_m0_plus_intensity_v003m_pctile3_las.sh
 ```
 
 输出目录：
 
 ```text
-outputs/m1_early_intensity_v003m_pctile3_best_full_scene_las
+outputs/m0_plus_intensity_v003m_pctile3_best_full_scene_las
 ```
 
 发生 OOM 时先确认实际生效的是 `voxel=0.03, pc_tiling=3`，以及没有误用 `pc_tiling=2`。不得自动改变精度、batch、模型宽度、采样设置或 voxel；任何恢复实验必须单独命名。
@@ -372,12 +372,12 @@ outputs/m1_early_intensity_v003m_pctile3_best_full_scene_las
 
 成对基线：
 
-| 阶段 | M0 semantic test mIoU | M1 比较对象 |
+| 阶段 | M0 semantic test mIoU | M0+intensity 比较对象 |
 | --- | ---: | --- |
-| A | 24.092020 | M1 0.1 / pc_tiling=2 |
-| B | 46.874863 | M1 0.03 / pc_tiling=3 |
+| A | 24.092020 | M0+intensity 0.1 / pc_tiling=2 |
+| B | 46.874863 | M0+intensity 0.03 / pc_tiling=3 |
 
-报告差值使用 `M1 - M0` 的绝对百分点。若差值绝对值小于 1.0，需要为 M0 和 M1 各补两个 seed，再对均值与波动做结论；单次结果不得宣称 intensity 有稳定增益。
+报告差值使用 `M0+intensity - M0` 的绝对百分点。若差值绝对值小于 1.0，需要为 M0 和 M0+intensity 各补两个 seed，再对均值与波动做结论；单次结果不得宣称 intensity 有稳定增益。
 
 ## 12. 结果归档
 

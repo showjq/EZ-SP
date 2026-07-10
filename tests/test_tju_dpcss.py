@@ -270,11 +270,11 @@ def test_tju_m0_official_experiments_align_with_kitti360_ezsp_input(experiment):
 @pytest.mark.parametrize(
     "experiment",
     [
-        "partition/tju_dpcss_m1_early_intensity_ezsp",
-        "semantic/tju_dpcss_m1_early_intensity_ezsp",
+        "partition/tju_dpcss_m0_plus_intensity_ezsp",
+        "semantic/tju_dpcss_m0_plus_intensity_ezsp",
     ],
 )
-def test_tju_m1_early_intensity_enters_shared_point_encoder(experiment):
+def test_tju_m0_plus_intensity_enters_shared_point_encoder(experiment):
     if not OmegaConf.has_resolver("eval"):
         OmegaConf.register_new_resolver("eval", eval)
 
@@ -295,7 +295,7 @@ def test_tju_m1_early_intensity_enters_shared_point_encoder(experiment):
 
     if experiment.startswith("semantic/"):
         assert cfg.datamodule.custom_hash == (
-            "tju_dpcss_m1_early_intensity_v010_semantic_rgbi_"
+            "tju_dpcss_m0_plus_intensity_v010_semantic_rgbi_"
             "r20_pctile2_full16ignore0")
         assert cfg.datamodule.post_cnn_point_hf == ["elevation", "rgb"]
         assert cfg.datamodule.pretrained_cnn_dim[0] == 4

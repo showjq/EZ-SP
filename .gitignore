@@ -152,6 +152,7 @@ configs/local/default.yaml
 /logs/
 .env
 .autoenv
+.worktrees/
 
 
 # Superpoint Transformer project

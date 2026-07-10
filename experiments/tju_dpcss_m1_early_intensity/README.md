@@ -22,3 +22,13 @@ bash scripts/49_run_tju_dpcss_m1_early_intensity_ezsp.sh path_check
 ```
 
 Stage A 使用 `voxel=0.1, pc_tiling=2`；通过门控后，Stage B 使用 `voxel=0.03, pc_tiling=3`。
+
+GPU 被其他任务占用时，可使用排队执行器：
+
+```bash
+BLOCKER_PID=<current_gpu_pid> \
+PYTHON=/home/cvrsg/anaconda3/envs/spt/bin/python \
+bash scripts/54_autorun_tju_dpcss_m1_two_stage.sh
+```
+
+它会等待 GPU 空闲，完整执行 Stage A，并仅在 `test/miou >= 21.092020` 时继续 Stage B。

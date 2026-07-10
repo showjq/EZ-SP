@@ -131,6 +131,7 @@ conda activate spt
 | `scripts/51_run_export_tju_dpcss_m1_early_intensity_v010_las.sh` | Stage A 全量 LAS 导出 |
 | `scripts/52_run_export_tju_dpcss_m1_early_intensity_v003m_pctile3_las.sh` | Stage B 全量 LAS 导出 |
 | `scripts/53_verify_tju_dpcss_m1_early_intensity_static.py` | 快速静态校验 |
+| `scripts/54_autorun_tju_dpcss_m1_two_stage.sh` | 等待 GPU 后自动执行两阶段、固定 best 并实施 Stage A 门控 |
 
 ## 7. 启动前检查
 
@@ -162,6 +163,28 @@ bash scripts/49_run_tju_dpcss_m1_early_intensity_ezsp.sh cache_counts
 - Stage A partition cache 为 36/8/8。
 - Stage A semantic cache 在首次运行前应为 0/0/0，或来自同一 M1 partition checkpoint 的可追溯缓存。
 - Hydra 测试解析得到 `partition_hf=[rgb,intensity]`、`num_hf_partition=4`、`point_cnn[0]=4`。
+
+若 GPU 正被其他任务占用，可后台排队执行全流程：
+
+```bash
+mkdir -p logs/m1_early_intensity_autorun
+
+nohup env \
+  BLOCKER_PID=<current_gpu_pid> \
+  WAIT_SECONDS=300 \
+  PYTHON=/home/cvrsg/anaconda3/envs/spt/bin/python \
+  bash scripts/54_autorun_tju_dpcss_m1_two_stage.sh \
+  > logs/m1_early_intensity_autorun/launcher.log 2>&1 < /dev/null &
+```
+
+查看状态：
+
+```bash
+cat logs/m1_early_intensity_autorun/*/status.txt
+tail -f logs/m1_early_intensity_autorun/launcher.log
+```
+
+autorun 不会覆盖已存在的 M1 固定 checkpoint；发现同名文件会直接停止。Stage A 完成后，它从 semantic `metrics.csv` 读取 `test/miou`，只有达到 `21.09202003479004` 才执行 Stage B。
 
 ## 8. Stage A：0.1 m / pc_tiling=2
 

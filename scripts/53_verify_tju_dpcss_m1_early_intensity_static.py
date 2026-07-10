@@ -91,6 +91,16 @@ def verify_scripts() -> None:
         "datamodule.voxel=0.03",
         "datamodule.pc_tiling=3",
     )
+    require_contains(
+        "scripts/54_autorun_tju_dpcss_m1_two_stage.sh",
+        "STAGE_A_MIN_MIOU",
+        "partition_smoke",
+        "partition_train",
+        "semantic_smoke",
+        "semantic_train",
+        "51_run_export_tju_dpcss_m1_early_intensity_v010_las.sh",
+        "52_run_export_tju_dpcss_m1_early_intensity_v003m_pctile3_las.sh",
+    )
 
 
 def main() -> int:

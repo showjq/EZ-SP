@@ -3,6 +3,8 @@
 本目录记录在官方 EZ-SP 输入范式上增加 LiDAR intensity 的受控实验。完整复现流程见：
 
 - `TJU-DPCSS_M0+intensity完整训练与推理方案_20260710.md`
+- `TJU-DPCSS_M0+intensity两阶段实验结果总结_20260711.md`
+- `EXPERIMENT_RECORD_20260710.md`
 - `../../docs/superpowers/specs/2026-07-10-tju-dpcss-m0-plus-intensity-design.md`
 - `../../docs/superpowers/plans/2026-07-10-tju-dpcss-m0-plus-intensity.md`
 

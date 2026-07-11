@@ -2,17 +2,16 @@
 
 ## 当前状态
 
-2026-07-10 22:00 CST，M0+intensity 两阶段实验已完成 Stage A partition，并从修复后的 semantic 阶段继续执行：
+2026-07-11 05:01 CST，M0+intensity 两阶段实验已全部完成：
 
 ```text
 partition run ID: 2026-07-10_21-03-25
 semantic resume run ID: 2026-07-10_21-33-11
-state:          RUNNING
-step:           stage_a_v010_pctile2_semantic_train
-autorun PID:    1072603
-train PID:      1078482
+state:          COMPLETED
+step:           autorun
 effective max_epochs: 800
-observed progress: epoch 159; val/miou=28.056262969970703; val/miou_best=29.43574333190918
+stage_a_test_miou: 47.75355529785156
+stage_b_test_miou: 55.208892822265625
 ```
 
 状态文件：
@@ -27,10 +26,10 @@ logs/m0_plus_intensity_autorun/2026-07-10_21-33-11/status.txt
 logs/m0_plus_intensity_autorun/launcher_20260710.log
 ```
 
-Stage A 正式 semantic 日志：
+详细结果总结：
 
 ```text
-logs/m0_plus_intensity_autorun/2026-07-10_21-33-11/stage_a_v010_pctile2_semantic_train.log
+experiments/tju_dpcss_m0_plus_intensity/TJU-DPCSS_M0+intensity两阶段实验结果总结_20260711.md
 ```
 
 ## 进程处理记录
@@ -218,23 +217,23 @@ Stage A partition smoke
 -> Stage B 两景全量 LAS
 ```
 
-## 待回填结果
+## 最终结果索引
 
 ### Stage A
 
 - partition best epoch/path/SHA256：epoch 319，已固定并记录 SHA256
 - partition test metrics：已完成，`test/omiou=90.78870391845703`
 - semantic cache counts：已生成并通过完整性校验，36/8/8
-- semantic best epoch/path/SHA256：待生成
-- semantic test metrics：待生成
-- 两景 LAS summary：待生成
-- Stage A gate：待判定
+- semantic best：epoch 549，`test/miou=47.75355529785156`
+- semantic checkpoint SHA256：`d3b4a7890711c1b8989824b236e878d50bc4c2b11024148ee9e1279ea07e1b7c`
+- 两景 LAS：已生成，coverage=1
+- Stage A gate：通过，最低要求 `21.09202003479004`
 
 ### Stage B
 
-- partition best epoch/path/SHA256：待生成
-- partition test metrics：待生成
-- semantic cache counts：待生成，目标 72/16/16
-- semantic best epoch/path/SHA256：待生成
-- semantic test metrics：待生成
-- 两景 LAS summary：待生成
+- partition best：epoch 729，`test/omiou=96.03802490234375`
+- partition checkpoint SHA256：`f4502e2ce4579e63c3eb79fab7ea5ded5d8c366d65aa5d061f231946f2d26b69`
+- semantic cache counts：72/16/16，`checked=104 failed=0`
+- semantic best：epoch 359，`test/miou=55.208892822265625`
+- semantic checkpoint SHA256：`e65822d1f5be9dac3df1a01b35d7e39398fbbfc77ff7ae5ba5dff2523d682ce5`
+- 两景 LAS：已生成，coverage=1
